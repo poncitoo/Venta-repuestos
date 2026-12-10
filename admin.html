@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- DECORACION PARA MAS ADELANTE -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- libreria para exportar a excel -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    body { background: #f4f5f7; color: #222; }
+    .topbar { background: #2b303a; color: #fff; }
+  </style>
+</head>
+<body>
+  <!-- enlace al catalogo de repuestos -->
+  <header class="topbar py-3 mb-4">
+    <div class="container d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">Gestion de inventario</span>
+      <a href="index.html" class="btn btn-sm btn-outline-light">Catálogo</a>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <!-- mensaje de error admin -->
+    <div id="msg" class="alert d-none"></div>
+
+    <!-- importar excel / actualizar datos -->
+    <section class="mb-4">
+      <h6 class="mb-2">Importar datos desde Excel</h6>
+      <div class="d-flex flex-wrap gap-2">
+        <input type="file" id="archivo" accept=".csv,.xlsx,.xls" class="form-control w-auto" />
+        <button id="btnSubir" class="btn btn-secondary">Subir archivo</button>
+      </div>
+    </section>
+
+    <hr class="my-4" />
+
+    <!-- crear o editar repuesto -->
+    <section class="mb-4">
+      <h6 class="mb-2">Repuesto</h6>
+      <form id="formProd" class="row g-2">
+        <!-- si ID tiene un numero se actualiza, sino se crea uno nuevo -->
+        <input type="hidden" id="editId" />
+        <div class="col-md-2">
+          <input type="text" id="codInt" class="form-control" placeholder="Cod. interno" required />
+        </div>
+        <div class="col-md-2">
+          <input type="text" id="codOem" class="form-control" placeholder="Cod. OEM" required />
+        </div>
+        <div class="col-md-4">
+          <input type="text" id="nombre" class="form-control" placeholder="Nombre" required />
+        </div>
+        <div class="col-md-4">
+          <select id="calidad" class="form-select">
+            <option value="Original">Original</option>
+            <option value="Alternativo Certificado">Alternativo Certificado</option>
+            <option value="Genérico">Genérico</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <input type="number" id="pPublico" class="form-control" placeholder="Precio público" required />
+        </div>
+        <div class="col-md-3">
+          <input type="number" id="pTaller" class="form-control" placeholder="Precio taller" required />
+        </div>
+        <div class="col-md-2">
+          <input type="number" id="stock" class="form-control" placeholder="Stock" required />
+        </div>
+        <div class="col-md-4">
+          <input type="text" id="imgUrl" class="form-control" placeholder="URL imagen" />
+        </div>
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn btn-success btn-sm">Guardar</button>
+          <button type="button" id="btnReset" class="btn btn-outline-secondary btn-sm">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- vinculacion con repuestos -->
+    <section class="row g-4 mb-4">
+      <div class="col-md-6">
+        <h6 class="mb-2">Vehículo</h6>
+        <form id="formVeh" class="row g-2 mb-2">
+          <div class="col-6"><input type="text" id="marca" class="form-control form-control-sm" placeholder="Marca" required /></div>
+          <div class="col-6"><input type="text" id="modelo" class="form-control form-control-sm" placeholder="Modelo" required /></div>
+          <div class="col-6"><input type="number" id="anio" class="form-control form-control-sm" placeholder="Año" required /></div>
+          <div class="col-6"><input type="text" id="motor" class="form-control form-control-sm" placeholder="Motor" required /></div>
+          <div class="col-12"><button type="submit" class="btn btn-secondary btn-sm">Agregar auto</button></div>
+        </form>
+        <ul id="listaVeh" class="list-group list-group-flush small"></ul>
+      </div>
+
+      <div class="col-md-6">
+        <h6 class="mb-2">Compatibilidad</h6>
+        <form id="formComp" class="row g-2 mb-2">
+          <div class="col-6"><select id="selProd" class="form-select form-select-sm"></select></div>
+          <div class="col-6"><select id="selVeh" class="form-select form-select-sm"></select></div>
+          <div class="col-12"><button type="submit" class="btn btn-outline-secondary btn-sm">Vincular</button></div>
+        </form>
+        <ul id="listaComp" class="list-group list-group-flush small"></ul>
+      </div>
+    </section>
+
+    <!-- Tabla con los repuestos guardados -->
+    <section>
+      <h6 class="mb-2">Listado de repuestos</h6>
+      <div class="table-responsive bg-white border rounded">
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Cód.</th>
+              <th>OEM</th>
+              <th>Nombre</th>
+              <th>Calidad</th>
+              <th>Público</th>
+              <th>Taller</th>
+              <th>Stock</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- conexion con la base de datos -->
+  <script type="module">
+    import { supabase } from './conexion.js'
+
+    const msg = document.getElementById('msg')
+    const formProd = document.getElementById('formProd')
+    const formVeh = document.getElementById('formVeh')
+    const formComp = document.getElementById('formComp')
+    const cuerpoTabla = document.getElementById('cuerpoTabla')
+    const listaVeh = document.getElementById('listaVeh')
+    const listaComp = document.getElementById('listaComp')
+    const selProd = document.getElementById('selProd')
+    const selVeh = document.getElementById('selVeh')
+
+    // busqueda rapida
+    let prods = []
+    let vehs = []
+
+    // Muestra un mensaje de exito o error
+    const avisar = (texto, ok = true) => {
+      msg.className = `alert alert-${ok ? 'success' : 'danger'} py-2`
+      msg.textContent = texto
+      msg.classList.remove('d-none')
+    }
+
+    // limpiar encuesta
+    const limpiar = () => {
+      formProd.reset()
+      document.getElementById('editId').value = ''
+    }
+
+    document.getElementById('btnReset').onclick = limpiar
+
+    // carga los datos desde la base de datos
+    async function cargar() {
+      const [r1, r2, r3] = await Promise.all([
+        supabase.from('productos').select('*').order('id'),
+        supabase.from('vehiculos').select('*').order('id'),
+        supabase.from('compatibilidad').select('*')
+      ])
+      prods = r1.data || []
+      vehs = r2.data || []
+      pintarTodo(r3.data || [])
+    }
+
+    // muestra la lista de elementos compatibles
+    function pintarTodo(comps) {
+      selProd.innerHTML = prods.map(p => `<option value="${p.id}">${p.codigo_interno} - ${p.nombre}</option>`).join('')
+      selVeh.innerHTML = vehs.map(v => `<option value="${v.id}">${v.marca} ${v.modelo} ${v.anio}</option>`).join('')
+
+      cuerpoTabla.innerHTML = prods.map(p => `
+        <tr>
+          <td>${p.codigo_interno || ''}</td>
+          <td>${p.codigo_oem || ''}</td>
+          <td>${p.nombre || ''}</td>
+          <td>${p.calidad || ''}</td>
+          <td>$${Number(p.precio_publico || 0).toLocaleString('es-CL')}</td>
+          <td>$${Number(p.precio_taller || 0).toLocaleString('es-CL')}</td>
+          <td>${p.stock ?? 0}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-link p-0 me-2" data-editar="${p.id}">Editar</button>
+            <button class="btn btn-sm btn-link text-danger p-0" data-borrar-p="${p.id}">Borrar</button>
+          </td>
+        </tr>
+      `).join('')
+
+      listaVeh.innerHTML = vehs.map(v => `
+        <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-1">
+          <span>${v.marca} ${v.modelo} (${v.anio}) - ${v.motor}</span>
+          <button class="btn btn-sm btn-link text-danger p-0" data-borrar-v="${v.id}">x</button>
+        </li>
+      `).join('')
+
+      listaComp.innerHTML = comps.map(c => {
+        const p = prods.find(x => x.id === c.producto_id)
+        const v = vehs.find(x => x.id === c.vehiculo_id)
+        return `
+          <li class="list-group-item bg-transparent d-flex justify-content-between px-0 py-1">
+            <span>${p ? p.codigo_interno : c.producto_id} -> ${v ? v.marca + ' ' + v.modelo : c.vehiculo_id}</span>
+            <button class="btn btn-sm btn-link text-danger p-0" data-borrar-c="${c.id}">x</button>
+          </li>
+        `
+      }).join('')
+    }
+
+    // guarda un repuesto o lo actualiza
+    formProd.onsubmit = async (e) => {
+      e.preventDefault()
+      const id = document.getElementById('editId').value
+      const datos = {
+        codigo_interno: document.getElementById('codInt').value.trim(),
+        codigo_oem: document.getElementById('codOem').value.trim(),
+        nombre: document.getElementById('nombre').value.trim(),
+        calidad: document.getElementById('calidad').value,
+        precio_publico: Number(document.getElementById('pPublico').value),
+        precio_taller: Number(document.getElementById('pTaller').value),
+        stock: Number(document.getElementById('stock').value),
+        imagen_url: document.getElementById('imgUrl').value.trim() || null
+      }
+
+      const res = id
+        ? await supabase.from('productos').update(datos).eq('id', Number(id))
+        : await supabase.from('productos').insert([datos])
+
+      if (res.error) return avisar(res.error.message, false)
+      avisar(id ? 'Actualizado' : 'Guardado')
+      limpiar()
+      cargar()
+    }
+
+    // Carga o borra los datos
+    cuerpoTabla.onclick = async (e) => {
+      const idEditar = e.target.dataset.editar
+      const idBorrar = e.target.dataset.borrarP
+
+      if (idEditar) {
+        const p = prods.find(x => x.id === Number(idEditar))
+        if (!p) return
+        document.getElementById('editId').value = p.id
+        document.getElementById('codInt').value = p.codigo_interno || ''
+        document.getElementById('codOem').value = p.codigo_oem || ''
+        document.getElementById('nombre').value = p.nombre || ''
+        document.getElementById('calidad').value = p.calidad || 'Original'
+        document.getElementById('pPublico').value = p.precio_publico ?? 0
+        document.getElementById('pTaller').value = p.precio_taller ?? 0
+        document.getElementById('stock').value = p.stock ?? 0
+        document.getElementById('imgUrl').value = p.imagen_url || ''
+      }
+
+      if (idBorrar) {
+        const { error } = await supabase.from('productos').delete().eq('id', Number(idBorrar))
+        if (error) return avisar(error.message, false)
+        avisar('Eliminado')
+        cargar()
+      }
+    }
+
+    // Agrega un vehículo nuevo a la tabla de vehiculos
+    formVeh.onsubmit = async (e) => {
+      e.preventDefault()
+      const { error } = await supabase.from('vehiculos').insert([{
+        marca: document.getElementById('marca').value.trim(),
+        modelo: document.getElementById('modelo').value.trim(),
+        anio: Number(document.getElementById('anio').value),
+        motor: document.getElementById('motor').value.trim()
+      }])
+      if (error) return avisar(error.message, false)
+      formVeh.reset()
+      avisar('Auto agregado')
+      cargar()
+    }
+
+    // Elimina un vehículo de la lista
+    listaVeh.onclick = async (e) => {
+      const id = e.target.dataset.borrarV
+      if (!id) return
+      const { error } = await supabase.from('vehiculos').delete().eq('id', Number(id))
+      if (error) return avisar(error.message, false)
+      cargar()
+    }
+
+    // muestra si un repuesto es compatible con un vehiculo
+    formComp.onsubmit = async (e) => {
+      e.preventDefault()
+      const { error } = await supabase.from('compatibilidad').insert([{
+        producto_id: Number(selProd.value),
+        vehiculo_id: Number(selVeh.value)
+      }])
+      if (error) return avisar(error.message, false)
+      avisar('Vinculado')
+      cargar()
+    }
+
+    // Quita una compatibilidad
+    listaComp.onclick = async (e) => {
+      const id = e.target.dataset.borrarC
+      if (!id) return
+      const { error } = await supabase.from('compatibilidad').delete().eq('id', Number(id))
+      if (error) return avisar(error.message, false)
+      cargar()
+    }
+
+    // actualiza precios y stock por excel
+    document.getElementById('btnSubir').onclick = async () => {
+      const archivo = document.getElementById('archivo').files[0]
+      if (!archivo) return avisar('Elige un archivo primero', false)
+
+      const libro = XLSX.read(await archivo.arrayBuffer())
+      const filas = XLSX.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]])
+      if (!filas.length) return avisar('Archivo vacío', false)
+
+      let listos = 0
+      for (const f of filas) {
+        if (!f.codigo_interno) continue
+        const actual = prods.find(p => String(p.codigo_interno).toLowerCase() === String(f.codigo_interno).toLowerCase())
+
+        if (actual) {
+          const { error } = await supabase.from('productos').update({
+            precio_publico: f.precio_publico !== undefined ? Number(f.precio_publico) : actual.precio_publico,
+            precio_taller: f.precio_taller !== undefined ? Number(f.precio_taller) : actual.precio_taller,
+            stock: f.stock !== undefined ? Number(f.stock) : actual.stock
+          }).eq('id', actual.id)
+          if (!error) listos++
+        } else {
+          const { error } = await supabase.from('productos').insert([{
+            codigo_interno: String(f.codigo_interno),
+            codigo_oem: String(f.codigo_oem || ''),
+            nombre: String(f.nombre || 'Sin nombre'),
+            calidad: String(f.calidad || 'Original'),
+            precio_publico: Number(f.precio_publico || 0),
+            precio_taller: Number(f.precio_taller || 0),
+            stock: Number(f.stock || 0),
+            imagen_url: f.imagen_url ? String(f.imagen_url) : null
+          }])
+          if (!error) listos++
+        }
+      }
+
+      avisar(`Listo: ${listos} filas procesadas`)
+      cargar()
+    }
+
+    cargar()
+  </script>
+</body>
+</html>
