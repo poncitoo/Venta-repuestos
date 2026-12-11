@@ -1,12 +1,6 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
 
-import { createClient } from '@supabase/supabase-js';
+const supabaseUrl = 'https://bingdtuzelrzghoushgp.supabase.co'
+const supabaseKey = 'sb_publishable_kRCkupHUOnFm1q-B2UwHDg_QBeYEchO'
 
-// Credenciales de tu proyecto Supabase
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-// Crear conexión
-export const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+export const supabase = createClient(supabaseUrl, supabaseKey)
