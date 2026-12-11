@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <title>AutoParts | Panel de administración</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111c2d;
+      --surface-2: #17263a;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+    a { text-decoration: none; }
+    .muted { color: var(--muted); }
+
+    /* barra superior */
+    .navbar {
+      min-height: 76px;
+      background: rgba(8, 15, 27, .9);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff !important;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: -.8px;
+    }
+    .brand-symbol, .brand-dot { color: var(--primary); }
+    .brand-symbol { font-size: 1.35rem; }
+    .brand-dot { margin-left: -8px; }
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(56,189,248,.12);
+      border: 1px solid rgba(56,189,248,.25);
+      color: #7dd3fc;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+    .btn-back {
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: .86rem;
+      font-weight: 700;
+      background: rgba(255,255,255,.03);
+      transition: .2s;
+    }
+    .btn-back:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: rgba(56,189,248,.08);
+    }
+
+    /* cabecera de seccion */
+    .page-head {
+      padding: 36px 0 20px;
+    }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+    }
+    .page-head h1 {
+      margin: 8px 0 6px;
+      font-size: clamp(1.7rem, 3.5vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: -1.3px;
+    }
+
+    /* paneles y formularios */
+    .panel-card {
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: linear-gradient(145deg, #142237, #101a2a);
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #f8fafc;
+    }
+    .form-label {
+      color: #cbd5e1;
+      font-size: .76rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .form-control, .form-select {
+      min-height: 43px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px;
+      color: #f8fafc;
+      background-color: #0d1828;
+      font-size: .86rem;
+    }
+    .form-control-sm, .form-select-sm {
+      min-height: 38px;
+      font-size: .82rem;
+    }
+    .form-control::placeholder { color: #64748b; }
+    .form-control:focus, .form-select:focus {
+      color: #fff;
+      background-color: #0d1828;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56,189,248,.12);
+    }
+    .form-select option { color: #fff; background: #0d1828; }
+
+    .btn-accent {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      color: #061522;
+      background: var(--primary);
+      font-weight: 800;
+      transition: .2s;
+    }
+    .btn-accent:hover { color: #061522; background: #7dd3fc; }
+    .btn-ghost {
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      background: #0d1828;
+      font-weight: 700;
+    }
+    .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* listas y tabla oscura */
+    .admin-list .list-group-item {
+      background: transparent;
+      color: #e2e8f0;
+      border-color: var(--border);
+      padding: 8px 0;
+      font-size: .84rem;
+    }
+    .table-wrap {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: #111c2d;
+    }
+    .table {
+      --bs-table-bg: transparent;
+      --bs-table-color: #e2e8f0;
+      --bs-table-border-color: var(--border);
+      --bs-table-hover-bg: rgba(56,189,248,.06);
+      --bs-table-hover-color: #fff;
+      margin-bottom: 0;
+      font-size: .84rem;
+    }
+    .table thead th {
+      color: #94a3b8;
+      font-size: .74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      background: #0d1828;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .table tbody td {
+      padding: 11px 14px;
+      vertical-align: middle;
+    }
+    .thumb-mini {
+      width: 42px;
+      height: 32px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .action-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .action-link:hover { color: #bae6fd; }
+    .action-danger { color: #f87171; }
+    .action-danger:hover { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+      <div class="d-flex align-items-center gap-3">
+        <a class="navbar-brand" href="index.html">
+          <span class="brand-symbol"><i class="bi bi-gear-wide-connected"></i></span>
+          AutoParts<span class="brand-dot">.</span>
+        </a>
+        <span class="admin-badge"><i class="bi bi-sliders"></i> Admin</span>
+      </div>
+
+      <a href="index.html" class="btn btn-back">
+        <i class="bi bi-arrow-left"></i> Volver al catálogo
+      </a>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <div class="page-head">
+      <span class="section-kicker"><i class="bi bi-database-gear"></i> GESTIÓN DE INVENTARIO</span>
+      <h1>Panel de administración</h1>
+      <p class="muted mb-0">Crea o edita repuestos, importa planillas y administra vehículos compatibles.</p>
+    </div>
+
+    <div id="msg" class="alert d-none mb-4" role="alert"></div>
+
+    <!-- importar desde excel / csv -->
+    <section class="panel-card mb-4">
+      <h2 class="panel-title"><i class="bi bi-file-earmark-spreadsheet text-info me-1"></i> Importar datos desde Excel</h2>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <input type="file" id="archivo" accept=".csv,.xlsx,.xls" class="form-control w-auto" style="max-width:340px">
+        <button type="button" id="btnSubir" class="btn btn-ghost">
+          <i class="bi bi-upload me-1"></i> Subir archivo
+        </button>
+      </div>
+      <small class="muted d-block mt-2">
+        Columnas esperadas: <code>codigo_interno</code>, <code>codigo_oem</code>, <code>nombre</code>, <code>calidad</code>, <code>precio_publico</code>, <code>precio_taller</code>, <code>stock</code>, <code>imagen_url</code>.
+      </small>
+    </section>
+
+    <!-- crear o editar repuesto -->
+    <section class="panel-card mb-4">
+      <h2 class="panel-title" id="tituloFormProd"><i class="bi bi-plus-circle text-info me-1"></i> Nuevo repuesto</h2>
+      <form id="formProd" class="row g-3">
+        <input type="hidden" id="editId">
+
+        <div class="col-md-3 col-sm-6">
+          <label class="form-label" for="codInt">Código interno</label>
+          <input type="text" id="codInt" class="form-control" placeholder="Ej: INT-001" required>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <label class="form-label" for="codOem">Código OEM</label>
+          <input type="text" id="codOem" class="form-control" placeholder="Ej: 04465-0K380" required>
+        </div>
+        <div class="col-md-4 col-sm-6">
+          <label class="form-label" for="nombre">Nombre del repuesto</label>
+          <input type="text" id="nombre" class="form-control" placeholder="Ej: Pastillas de freno delanteras" required>
+        </div>
+        <div class="col-md-2 col-sm-6">
+          <label class="form-label" for="calidad">Calidad</label>
+          <select id="calidad" class="form-select">
+            <option value="Original">Original</option>
+            <option value="Alternativo Certificado">Alternativo Certificado</option>
+            <option value="Genérico">Genérico</option>
+          </select>
+        </div>
+
+        <div class="col-md-2 col-sm-4">
+          <label class="form-label" for="pPublico">Precio público</label>
+          <input type="number" id="pPublico" class="form-control" min="0" placeholder="0" required>
+        </div>
+        <div class="col-md-2 col-sm-4">
+          <label class="form-label" for="pTaller">Precio taller</label>
+          <input type="number" id="pTaller" class="form-control" min="0" placeholder="0" required>
+        </div>
+        <div class="col-md-2 col-sm-4">
+          <label class="form-label" for="stock">Stock</label>
+          <input type="number" id="stock" class="form-control" min="0" placeholder="0" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="imgUrl">URL o data URI de imagen</label>
+          <input type="text" id="imgUrl" class="form-control" placeholder="https://... o ./img/pieza.jpg">
+        </div>
+
+        <div class="col-12 d-flex flex-wrap gap-2 pt-1">
+          <button type="submit" class="btn btn-accent">
+            <i class="bi bi-check-lg me-1"></i> Guardar repuesto
+          </button>
+          <button type="button" id="btnReset" class="btn btn-ghost">
+            <i class="bi bi-eraser me-1"></i> Limpiar
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- vehiculos y compatibilidad -->
+    <section class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="panel-card h-100">
+          <h2 class="panel-title"><i class="bi bi-car-front text-info me-1"></i> Vehículos</h2>
+          <form id="formVeh" class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <input type="text" id="marca" class="form-control form-control-sm" placeholder="Marca (Ej: Toyota)" required>
+            </div>
+            <div class="col-sm-6">
+              <input type="text" id="modelo" class="form-control form-control-sm" placeholder="Modelo (Ej: Hilux)" required>
+            </div>
+            <div class="col-sm-6">
+              <input type="number" id="anio" class="form-control form-control-sm" placeholder="Año (Ej: 2022)" required>
+            </div>
+            <div class="col-sm-6">
+              <input type="text" id="motor" class="form-control form-control-sm" placeholder="Motor (Ej: 2.8 GD)" required>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-ghost btn-sm">Agregar vehículo</button>
+            </div>
+          </form>
+          <ul id="listaVeh" class="list-group list-group-flush admin-list"></ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="panel-card h-100">
+          <h2 class="panel-title"><i class="bi bi-link-45deg text-info me-1"></i> Compatibilidad</h2>
+          <form id="formComp" class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <select id="selProd" class="form-select form-select-sm" aria-label="Seleccionar repuesto"></select>
+            </div>
+            <div class="col-sm-6">
+              <select id="selVeh" class="form-select form-select-sm" aria-label="Seleccionar vehículo"></select>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-ghost btn-sm">Vincular repuesto y vehículo</button>
+            </div>
+          </form>
+          <ul id="listaComp" class="list-group list-group-flush admin-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- listado de repuestos -->
+    <section>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="panel-title mb-0"><i class="bi bi-table text-info me-1"></i> Listado de repuestos</h2>
+        <span id="contadorAdmin" class="muted small">0 registros</span>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Cód.</th>
+                <th>OEM</th>
+                <th>Nombre</th>
+                <th>Calidad</th>
+                <th>Público</th>
+                <th>Taller</th>
+                <th>Stock</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTabla"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from './src/conexion.js'
+
+    const msg = document.getElementById('msg')
+    const formProd = document.getElementById('formProd')
+    const tituloFormProd = document.getElementById('tituloFormProd')
+    const formVeh = document.getElementById('formVeh')
+    const formComp = document.getElementById('formComp')
+    const cuerpoTabla = document.getElementById('cuerpoTabla')
+    const listaVeh = document.getElementById('listaVeh')
+    const listaComp = document.getElementById('listaComp')
+    const selProd = document.getElementById('selProd')
+    const selVeh = document.getElementById('selVeh')
+    const contadorAdmin = document.getElementById('contadorAdmin')
+
+    let prods = []
+    let vehs = []
+
+    const dinero = (valor) => Number(valor || 0).toLocaleString('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+      maximumFractionDigits: 0
+    })
+
+    function escapar(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[caracter])
+    }
+
+    function imagenSegura(url) {
+      const limpia = String(url ?? '').trim()
+      if (!limpia) return 'https://placehold.co/120x80/f1f5f9/64748b?text=Img'
+      if (limpia.startsWith('./') || limpia.startsWith('/')) return limpia
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=\s]+$/.test(limpia)) {
+        return limpia.replace(/\s+/g, '')
+      }
+      try {
+        const parsed = new URL(limpia)
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href
+      } catch {}
+      return 'https://placehold.co/120x80/f1f5f9/64748b?text=Img'
+    }
+
+    function avisar(texto, ok = true) {
+      msg.className = `alert alert-${ok ? 'info' : 'danger'} py-2 mb-4`
+      msg.textContent = texto
+      msg.classList.remove('d-none')
+    }
+
+    function limpiar() {
+      formProd.reset()
+      document.getElementById('editId').value = ''
+      tituloFormProd.innerHTML = '<i class="bi bi-plus-circle text-info me-1"></i> Nuevo repuesto'
+    }
+
+    document.getElementById('btnReset')?.addEventListener('click', limpiar)
+
+    async function cargar() {
+      const [r1, r2, r3] = await Promise.all([
+        supabase.from('productos').select('*').order('id', { ascending: true }),
+        supabase.from('vehiculos').select('*').order('id', { ascending: true }),
+        supabase.from('compatibilidad').select('*').order('id', { ascending: true })
+      ])
+
+      const errorCarga = r1.error || r2.error || r3.error
+      if (errorCarga) {
+        avisar(`Error al cargar datos: ${errorCarga.message}`, false)
+        return
+      }
+
+      prods = r1.data || []
+      vehs = r2.data || []
+      pintarTodo(r3.data || [])
+    }
+
+    function pintarTodo(comps) {
+      if (contadorAdmin) {
+        contadorAdmin.textContent = `${prods.length} repuestos · ${vehs.length} vehículos`
+      }
+
+      selProd.innerHTML = prods.length
+        ? prods.map(p => `<option value="${escapar(p.id)}">${escapar(p.codigo_interno || p.id)} - ${escapar(p.nombre)}</option>`).join('')
+        : '<option value="">Sin repuestos</option>'
+
+      selVeh.innerHTML = vehs.length
+        ? vehs.map(v => `<option value="${escapar(v.id)}">${escapar(v.marca)} ${escapar(v.modelo)} (${escapar(v.anio)})</option>`).join('')
+        : '<option value="">Sin vehículos</option>'
+
+      cuerpoTabla.innerHTML = prods.length
+        ? prods.map(p => `
+          <tr>
+            <td>
+              <img
+                src="${escapar(imagenSegura(p.imagen_url))}"
+                class="thumb-mini"
+                alt="${escapar(p.nombre)}"
+                onerror="this.onerror=null;this.src='https://placehold.co/120x80/f1f5f9/64748b?text=Img'">
+            </td>
+            <td>${escapar(p.codigo_interno || '')}</td>
+            <td>${escapar(p.codigo_oem || '')}</td>
+            <td class="fw-semibold">${escapar(p.nombre || '')}</td>
+            <td>${escapar(p.calidad || '')}</td>
+            <td>${dinero(p.precio_publico)}</td>
+            <td>${dinero(p.precio_taller)}</td>
+            <td>${escapar(p.stock ?? 0)}</td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="action-link me-3" data-editar="${escapar(p.id)}">Editar</button>
+              <button type="button" class="action-link action-danger" data-borrar-p="${escapar(p.id)}">Borrar</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="9" class="text-center muted py-4">No hay repuestos registrados.</td></tr>'
+
+      listaVeh.innerHTML = vehs.length
+        ? vehs.map(v => `
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>${escapar(v.marca)} ${escapar(v.modelo)} (${escapar(v.anio)}) · ${escapar(v.motor)}</span>
+            <button type="button" class="action-link action-danger" data-borrar-v="${escapar(v.id)}" aria-label="Eliminar vehículo">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </li>`).join('')
+        : '<li class="list-group-item muted">Sin vehículos cargados.</li>'
+
+      listaComp.innerHTML = comps.length
+        ? comps.map(c => {
+          const p = prods.find(x => String(x.id) === String(c.producto_id))
+          const v = vehs.find(x => String(x.id) === String(c.vehiculo_id))
+          const textoProd = p ? `${p.codigo_interno || p.id} (${p.nombre})` : `Prod #${c.producto_id}`
+          const textoVeh = v ? `${v.marca} ${v.modelo} ${v.anio}` : `Veh #${c.vehiculo_id}`
+          return `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>${escapar(textoProd)} <i class="bi bi-arrow-right text-info mx-1"></i> ${escapar(textoVeh)}</span>
+              <button type="button" class="action-link action-danger" data-borrar-c="${escapar(c.id)}" aria-label="Quitar compatibilidad">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </li>`
+        }).join('')
+        : '<li class="list-group-item muted">Sin compatibilidades registradas.</li>'
+    }
+
+    formProd.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const id = document.getElementById('editId').value
+      const datos = {
+        codigo_interno: document.getElementById('codInt').value.trim(),
+        codigo_oem: document.getElementById('codOem').value.trim(),
+        nombre: document.getElementById('nombre').value.trim(),
+        calidad: document.getElementById('calidad').value,
+        precio_publico: Number(document.getElementById('pPublico').value) || 0,
+        precio_taller: Number(document.getElementById('pTaller').value) || 0,
+        stock: Number(document.getElementById('stock').value) || 0,
+        imagen_url: document.getElementById('imgUrl').value.trim() || null
+      }
+
+      const res = id
+        ? await supabase.from('productos').update(datos).eq('id', Number(id))
+        : await supabase.from('productos').insert([datos])
+
+      if (res.error) return avisar(res.error.message, false)
+
+      avisar(id ? 'Repuesto actualizado correctamente.' : 'Repuesto guardado correctamente.')
+      limpiar()
+      cargar()
+    })
+
+    cuerpoTabla.addEventListener('click', async (e) => {
+      const btnEditar = e.target.closest('[data-editar]')
+      const btnBorrar = e.target.closest('[data-borrar-p]')
+
+      if (btnEditar) {
+        const p = prods.find(x => String(x.id) === String(btnEditar.dataset.editar))
+        if (!p) return
+        document.getElementById('editId').value = p.id
+        document.getElementById('codInt').value = p.codigo_interno || ''
+        document.getElementById('codOem').value = p.codigo_oem || ''
+        document.getElementById('nombre').value = p.nombre || ''
+        document.getElementById('calidad').value = p.calidad || 'Original'
+        document.getElementById('pPublico').value = p.precio_publico ?? 0
+        document.getElementById('pTaller').value = p.precio_taller ?? 0
+        document.getElementById('stock').value = p.stock ?? 0
+        document.getElementById('imgUrl').value = p.imagen_url || ''
+        tituloFormProd.innerHTML = '<i class="bi bi-pencil-square text-info me-1"></i> Editando repuesto'
+        formProd.scrollIntoView({ behavior: 'smooth' })
+      }
+
+      if (btnBorrar) {
+        const { error } = await supabase.from('productos').delete().eq('id', Number(btnBorrar.dataset.borrarP))
+        if (error) return avisar(error.message, false)
+        avisar('Repuesto eliminado.')
+        cargar()
+      }
+    })
+
+    formVeh.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const { error } = await supabase.from('vehiculos').insert([{
+        marca: document.getElementById('marca').value.trim(),
+        modelo: document.getElementById('modelo').value.trim(),
+        anio: Number(document.getElementById('anio').value) || 0,
+        motor: document.getElementById('motor').value.trim()
+      }])
+      if (error) return avisar(error.message, false)
+      formVeh.reset()
+      avisar('Vehículo agregado.')
+      cargar()
+    })
+
+    listaVeh.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-borrar-v]')
+      if (!btn) return
+      const { error } = await supabase.from('vehiculos').delete().eq('id', Number(btn.dataset.borrarV))
+      if (error) return avisar(error.message, false)
+      avisar('Vehículo eliminado.')
+      cargar()
+    })
+
+    formComp.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      if (!selProd.value || !selVeh.value) {
+        return avisar('Debes seleccionar un repuesto y un vehículo.', false)
+      }
+      const { error } = await supabase.from('compatibilidad').insert([{
+        producto_id: Number(selProd.value),
+        vehiculo_id: Number(selVeh.value)
+      }])
+      if (error) return avisar(error.message, false)
+      avisar('Compatibilidad vinculada.')
+      cargar()
+    })
+
+    listaComp.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-borrar-c]')
+      if (!btn) return
+      const { error } = await supabase.from('compatibilidad').delete().eq('id', Number(btn.dataset.borrarC))
+      if (error) return avisar(error.message, false)
+      avisar('Compatibilidad eliminada.')
+      cargar()
+    })
+
+    document.getElementById('btnSubir')?.addEventListener('click', async () => {
+      const archivo = document.getElementById('archivo').files[0]
+      if (!archivo) return avisar('Elige un archivo primero.', false)
+
+      try {
+        const libro = XLSX.read(await archivo.arrayBuffer())
+        const filas = XLSX.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]])
+        if (!filas.length) return avisar('El archivo está vacío.', false)
+
+        let listos = 0
+        for (const f of filas) {
+          if (!f.codigo_interno) continue
+          const actual = prods.find(p => String(p.codigo_interno).toLowerCase() === String(f.codigo_interno).trim().toLowerCase())
+
+          if (actual) {
+            const { error } = await supabase.from('productos').update({
+              precio_publico: f.precio_publico !== undefined ? Number(f.precio_publico) : actual.precio_publico,
+              precio_taller: f.precio_taller !== undefined ? Number(f.precio_taller) : actual.precio_taller,
+              stock: f.stock !== undefined ? Number(f.stock) : actual.stock
+            }).eq('id', actual.id)
+            if (!error) listos++
+          } else {
+            const { error } = await supabase.from('productos').insert([{
+              codigo_interno: String(f.codigo_interno).trim(),
+              codigo_oem: String(f.codigo_oem || '').trim(),
+              nombre: String(f.nombre || 'Sin nombre').trim(),
+              calidad: String(f.calidad || 'Original').trim(),
+              precio_publico: Number(f.precio_publico || 0),
+              precio_taller: Number(f.precio_taller || 0),
+              stock: Number(f.stock || 0),
+              imagen_url: f.imagen_url ? String(f.imagen_url).trim() : null
+            }])
+            if (!error) listos++
+          }
+        }
+
+        avisar(`Listo: ${listos} filas procesadas.`)
+        cargar()
+      } catch (err) {
+        avisar(`Error al leer el archivo: ${err.message}`, false)
+      }
+    })
+
+    cargar()
+  </script>
+</body>
+</html>
