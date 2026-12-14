@@ -1,5 +1,5 @@
 /* =========================================================
-   AutoParts · Navegación, portada y bloques de presentación
+   AutoParts · navegación, portada y bloques de presentación
    ========================================================= */
 
 /* ---------- Barra superior ---------- */
@@ -112,7 +112,7 @@
 }
 .btn-cart:active { transform: translateY(0) scale(.98); }
 
-/* En pantallas pequeñas el carrito queda siempre a la vista, compacto. */
+/* en pantallas pequeñas el carrito queda siempre a la vista, compacto. */
 @media (max-width: 575.98px) {
   .btn-cart { padding: 10px 11px; }
   .btn-cart .cart-label { display: none; }
@@ -138,7 +138,7 @@
 .cart-count[hidden] { display: none !important; }
 .cart-count-pop { animation: cartCountPop .38s cubic-bezier(.34, 1.56, .64, 1); }
 
-/* ---------- Interruptor de tema ---------- */
+/* ---------- interruptor de tema ---------- */
 .theme-toggle {
   position: relative;
   width: 42px;
@@ -208,7 +208,7 @@
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(15,23,42,0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
-/* ---------- Portada ---------- */
+/* ---------- portada ---------- */
 .hero-premium {
   position: relative;
   min-height: 590px;
@@ -332,7 +332,7 @@
   background: linear-gradient(90deg, transparent, var(--primary), transparent);
 }
 
-/* ---------- Tarjetas de beneficios ---------- */
+/* ---------- tarjetas de beneficios ---------- */
 .benefits-section {
   position: relative;
   z-index: 2;
@@ -370,7 +370,7 @@
 .benefit-card strong { display: block; color: var(--text-h); font-size: .93rem; }
 .benefit-card small { display: block; margin-top: 4px; color: var(--muted); font-size: .78rem; }
 
-/* ---------- Cabeceras de sección ---------- */
+/* ---------- cabeceras de sección ---------- */
 .categories-section,
 .catalog-section,
 .search-section,

@@ -1,5 +1,5 @@
 /* =========================================================
-   AutoParts · Tokens de tema y base
+   AutoParts · tokens de tema y base
    Tema oscuro por defecto + tema claro.
    ========================================================= */
 
@@ -136,7 +136,7 @@
   --focus-ring: rgba(3, 105, 161, .2);
 }
 
-/* Variables que Bootstrap 5.3 consume para adaptar sus componentes. */
+/* variables que bootstrap 5.3 consume para adaptar sus componentes. */
 :root {
   --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --bs-body-bg: var(--bg);
@@ -244,7 +244,7 @@ html.js .reveal.is-visible {
   will-change: auto;
 }
 
-/* Transición de tema: solo mientras se pulsa el interruptor. */
+/* transición de tema: solo mientras se pulsa el interruptor. */
 html.theme-transition body,
 html.theme-transition .navbar,
 html.theme-transition .benefit-card,

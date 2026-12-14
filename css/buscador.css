@@ -1,5 +1,5 @@
 /* =========================================================
-   AutoParts · Buscador por vehículo / catálogo y filtros
+   AutoParts · buscador por vehículo / catálogo y filtros
    ========================================================= */
 
 .search-section {
@@ -32,7 +32,7 @@
   white-space: nowrap;
 }
 
-/* ---------- Elección de modo ---------- */
+/* ---------- elección de modo ---------- */
 .search-mode-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -157,7 +157,7 @@
   animation: panelIn .38s cubic-bezier(.22, 1, .36, 1) both;
 }
 
-/* ---------- Buscador por vehículo ---------- */
+/* ---------- buscador por vehículo ---------- */
 .vehicle-toolbar {
   display: flex;
   align-items: center;
@@ -335,7 +335,7 @@
 }
 .search-hint button:hover { color: var(--primary-hover); text-decoration: underline; }
 
-/* ---------- Buscador por catálogo ---------- */
+/* ---------- buscador por catálogo ---------- */
 .catalog-search-row {
   display: flex;
   align-items: center;
@@ -408,7 +408,7 @@
   background: var(--surface);
 }
 
-/* ---------- Filtros del catálogo principal ---------- */
+/* ---------- filtros del catálogo principal ---------- */
 .catalog-heading { margin-bottom: 25px; }
 .catalog-total {
   display: inline-flex;
@@ -494,7 +494,7 @@
   font-size: .78rem;
 }
 
-/* ---------- Estado vacío ---------- */
+/* ---------- estado vacío ---------- */
 .empty-state {
   padding: clamp(45px, 8vw, 72px) 24px;
   border: 1px solid var(--border);
@@ -530,7 +530,7 @@
 }
 .empty-state .btn { margin-top: 18px; }
 
-/* ---------- Paginación ---------- */
+/* ---------- paginación ---------- */
 .pagination { gap: 6px; }
 .pagination .page-link {
   min-width: 39px;

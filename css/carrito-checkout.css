@@ -3,7 +3,7 @@
    modales y avisos flotantes
    ========================================================= */
 
-/* ---------- Modales y paneles ---------- */
+/* ---------- modales y paneles ---------- */
 .modal-content,
 .offcanvas {
   color: var(--text);
@@ -35,7 +35,7 @@
   overflow: hidden;
 }
 
-/* ---------- Carrito ---------- */
+/* ---------- carrito ---------- */
 .cart-items {
   flex: 1 1 auto;
   overflow-y: auto;

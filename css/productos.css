@@ -1,9 +1,9 @@
 /* =========================================================
-   AutoParts · Categorías visuales, tarjetas de producto,
+   AutoParts · categorías visuales, tarjetas de producto,
    botones, nosotros y pie de página
    ========================================================= */
 
-/* ---------- Categorías con imagen ---------- */
+/* ---------- categorías con imagen ---------- */
 .category-card {
   position: relative;
   display: block;
@@ -61,7 +61,7 @@
   font-size: .72rem;
 }
 
-/* ---------- Botones de acción ---------- */
+/* ---------- botones de acción ---------- */
 .btn-primary-custom {
   display: inline-flex;
   align-items: center;
@@ -108,7 +108,7 @@
 }
 .btn-outline-custom:active { transform: scale(.98); }
 
-/* ---------- Tarjetas de producto ---------- */
+/* ---------- tarjetas de producto ---------- */
 .product-card {
   height: 100%;
   display: flex;
@@ -267,7 +267,7 @@
   animation-delay: calc(var(--i, 0) * 55ms);
 }
 
-/* ---------- Detalle del producto ---------- */
+/* ---------- detalle del producto ---------- */
 .product-detail-image {
   width: 100%;
   height: 230px;
@@ -300,7 +300,7 @@
   font-weight: 700;
 }
 
-/* ---------- Nosotros ---------- */
+/* ---------- nosotros ---------- */
 .about-section { padding-bottom: 90px; }
 .about-panel {
   display: grid;
@@ -336,7 +336,7 @@
   line-height: 1.8;
 }
 
-/* ---------- Pie de página ---------- */
+/* ---------- pie de pagina ---------- */
 .site-footer {
   padding: 55px 0 22px;
   border-top: 1px solid var(--border);

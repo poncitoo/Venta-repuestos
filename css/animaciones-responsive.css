@@ -164,7 +164,7 @@
   .search-mode-copy strong { font-size: .98rem; }
 }
 
-/* ---------- Personas que prefieren menos movimiento ---------- */
+/* ---------- personas que prefieren menos movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,
