@@ -1,0 +1,8 @@
+/* AutoParts · hoja de estilos principal.
+   Los módulos se importan en orden de cascada. */
+@import url("./css/tema.css");
+@import url("./css/navegacion-portada.css");
+@import url("./css/buscador.css");
+@import url("./css/productos.css");
+@import url("./css/carrito-checkout.css");
+@import url("./css/animaciones-responsive.css");

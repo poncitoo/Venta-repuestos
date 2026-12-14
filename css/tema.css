@@ -1,0 +1,273 @@
+/* =========================================================
+   AutoParts · Tokens de tema y base
+   Tema oscuro por defecto + tema claro.
+   ========================================================= */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b1220;
+  --bg-soft: #0e1726;
+  --surface: #111c2d;
+  --surface-2: #17263a;
+  --surface-3: #1d2e45;
+  --surface-elevated: #142237;
+
+  --text: #f1f5f9;
+  --text-soft: #cbd5e1;
+  --text-h: #f8fafc;
+  --muted: #94a3b8;
+
+  --border: rgba(255, 255, 255, .09);
+  --border-strong: rgba(255, 255, 255, .16);
+
+  --primary: #38bdf8;
+  --primary-hover: #7dd3fc;
+  --primary-dark: #0284c7;
+  --primary-soft: rgba(56, 189, 248, .1);
+  --primary-border: rgba(56, 189, 248, .28);
+  --primary-glow: rgba(56, 189, 248, .18);
+  --on-primary: #061522;
+
+  --secondary: #a78bfa;
+  --secondary-hover: #c4b5fd;
+  --secondary-soft: rgba(167, 139, 250, .1);
+  --secondary-border: rgba(167, 139, 250, .3);
+  --on-secondary: #140b26;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, .1);
+  --success-border: rgba(74, 222, 128, .25);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, .1);
+  --warning-border: rgba(251, 191, 36, .25);
+  --danger: #f87171;
+  --danger-strong: #dc2626;
+  --danger-soft: rgba(248, 113, 113, .1);
+  --danger-border: rgba(248, 113, 113, .28);
+
+  --image-bg: #f8fafc;
+  --input-bg: #0d1828;
+  --input-text: #f8fafc;
+  --input-placeholder: #8ea0b8;
+
+  --navbar-bg: rgba(8, 15, 27, .88);
+  --navbar-link: #cbd5e1;
+  --footer-bg: #070d17;
+
+  --card-grad: linear-gradient(155deg, #152338, #101a29);
+  --panel-grad: linear-gradient(145deg, #142237, #101a2a);
+  --hero-overlay:
+    linear-gradient(90deg, rgba(5, 12, 22, .98) 0%, rgba(5, 12, 22, .88) 42%, rgba(5, 12, 22, .32) 100%),
+    linear-gradient(0deg, rgba(5, 12, 22, .65), transparent 50%);
+
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, .18);
+  --shadow-md: 0 18px 40px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 30px 80px rgba(0, 0, 0, .45);
+  --shadow-primary: 0 14px 34px rgba(56, 189, 248, .16);
+  --scrollbar: #334155;
+  --focus-ring: rgba(56, 189, 248, .28);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f5f8fc;
+  --bg-soft: #eef3f9;
+  --surface: #ffffff;
+  --surface-2: #eef4fa;
+  --surface-3: #e2ebf5;
+  --surface-elevated: #ffffff;
+
+  --text: #40516a;
+  --text-soft: #4d6078;
+  --text-h: #0f172a;
+  --muted: #64748b;
+
+  --border: rgba(15, 23, 42, .1);
+  --border-strong: rgba(15, 23, 42, .17);
+
+  --primary: #0369a1;
+  --primary-hover: #075985;
+  --primary-dark: #075985;
+  --primary-soft: rgba(3, 105, 161, .08);
+  --primary-border: rgba(3, 105, 161, .25);
+  --primary-glow: rgba(3, 105, 161, .13);
+  --on-primary: #ffffff;
+
+  --secondary: #7c3aed;
+  --secondary-hover: #6d28d9;
+  --secondary-soft: rgba(124, 58, 237, .08);
+  --secondary-border: rgba(124, 58, 237, .25);
+  --on-secondary: #ffffff;
+
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, .08);
+  --success-border: rgba(21, 128, 61, .22);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, .08);
+  --warning-border: rgba(180, 83, 9, .22);
+  --danger: #dc2626;
+  --danger-strong: #b91c1c;
+  --danger-soft: rgba(220, 38, 38, .07);
+  --danger-border: rgba(220, 38, 38, .22);
+
+  --image-bg: #f8fafc;
+  --input-bg: #ffffff;
+  --input-text: #0f172a;
+  --input-placeholder: #94a3b8;
+
+  --navbar-bg: rgba(255, 255, 255, .92);
+  --navbar-link: #334155;
+  --footer-bg: #eaf0f7;
+
+  --card-grad: linear-gradient(155deg, #ffffff, #f7fafd);
+  --panel-grad: linear-gradient(145deg, #ffffff, #f5f9fd);
+  --hero-overlay:
+    linear-gradient(90deg, rgba(5, 12, 22, .98) 0%, rgba(5, 12, 22, .88) 42%, rgba(5, 12, 22, .32) 100%),
+    linear-gradient(0deg, rgba(5, 12, 22, .65), transparent 50%);
+
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, .06);
+  --shadow-md: 0 18px 40px rgba(15, 23, 42, .1);
+  --shadow-lg: 0 30px 80px rgba(15, 23, 42, .18);
+  --shadow-primary: 0 14px 34px rgba(3, 105, 161, .12);
+  --scrollbar: #cbd5e1;
+  --focus-ring: rgba(3, 105, 161, .2);
+}
+
+/* Variables que Bootstrap 5.3 consume para adaptar sus componentes. */
+:root {
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text-h);
+  --bs-secondary-color: var(--muted);
+  --bs-border-color: var(--border);
+  --bs-link-color: var(--primary);
+  --bs-link-hover-color: var(--primary-hover);
+  --bs-primary: var(--primary);
+  --bs-primary-rgb: 56, 189, 248;
+  --bs-body-font-size: 1rem;
+  --bs-body-line-height: 1.55;
+
+  font-family: var(--bs-body-font-family);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  scrollbar-color: var(--scrollbar) var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--bs-body-font-family);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+main { overflow: clip; }
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-h);
+  font-family: var(--bs-body-font-family);
+  font-weight: 800;
+}
+
+p { margin-top: 0; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-hover); }
+
+img { max-width: 100%; }
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--text-h);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+input, select, textarea { caret-color: var(--primary); }
+
+/* Utilidades y accesibilidad */
+.muted { color: var(--muted); }
+.text-soft { color: var(--text-soft); }
+.brand-icon,
+.brand-symbol,
+.brand-dot { color: var(--primary); }
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 16px;
+  z-index: 2100;
+  padding: 11px 16px;
+  border-radius: 9px;
+  color: var(--on-primary);
+  background: var(--primary);
+  font-weight: 800;
+  box-shadow: var(--shadow-md);
+}
+.skip-link:focus {
+  top: 14px;
+  color: var(--on-primary);
+}
+
+[hidden] { display: none !important; }
+
+/* Bloques que aparecen al hacer scroll (la clase .js la añade el script del head). */
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
+}
+html.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Transición de tema: solo mientras se pulsa el interruptor. */
+html.theme-transition body,
+html.theme-transition .navbar,
+html.theme-transition .benefit-card,
+html.theme-transition .search-mode-card,
+html.theme-transition .search-panel,
+html.theme-transition .category-card,
+html.theme-transition .filter-panel,
+html.theme-transition .product-card,
+html.theme-transition .empty-state,
+html.theme-transition .modal-content,
+html.theme-transition .offcanvas,
+html.theme-transition .auth-dropdown,
+html.theme-transition .form-control,
+html.theme-transition .form-select,
+html.theme-transition .btn,
+html.theme-transition .nav-link,
+html.theme-transition .site-footer,
+html.theme-transition .about-panel,
+html.theme-transition .cart-summary,
+html.theme-transition .cart-item,
+html.theme-transition .category-filter,
+html.theme-transition .checkout-form-col,
+html.theme-transition .checkout-summary-col,
+html.theme-transition .pagination .page-link {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
