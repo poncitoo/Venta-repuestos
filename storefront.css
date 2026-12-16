@@ -1,5 +1,5 @@
-/* AutoParts · hoja de estilos principal.
-   Los módulos se importan en orden de cascada. */
+/* autoparts · hoja de estilos principal.
+   los modulos se importan en orden de cascada. */
 @import url("./css/tema.css");
 @import url("./css/navegacion-portada.css");
 @import url("./css/buscador.css");

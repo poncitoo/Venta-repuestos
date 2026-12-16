@@ -165,8 +165,8 @@ const MODELOS_DEMO = [
 ]
 
 /**
- * Categorías de repuestos asociadas a cada tipo de vehículo de demo.
- * Son ilustrativas: no reemplazan una verificación real de compatibilidad.
+ * categorias de repuestos asociadas a cada tipo de vehiculo de demo.
+ * son ilustrativas: no reemplazan una verificacion real de compatibilidad.
  */
 function categoriasDemo(modelo) {
   const nombre = modelo.toLowerCase()

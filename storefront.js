@@ -1,33 +1,33 @@
 /**
- * AutoParts · Lógica del storefront
+ * autoparts · logica del storefront
  *
- * Secciones:
- *  1. Utilidades y estado
- *  2. Tema, avisos y animaciones de interfaz
- *  3. Datos (Supabase y respaldo de demostración)
- *  4. Catálogo y buscador por catálogo
- *  5. Buscador por vehículo
- *  6. Carrito
- *  7. Checkout simulado
- *  8. Autenticación
- *  9. Inicialización
+ * secciones:
+ *  1. utilidades y estado
+ *  2. tema, avisos y animaciones de interfaz
+ *  3. datos (supabase y respaldo de demostracion)
+ *  4. catalogo y buscador por catalogo
+ *  5. buscador por vehiculo
+ *  6. carrito
+ *  7. checkout simulado
+ *  8. autenticacion
+ *  9. inicializacion
  */
 
 import { supabase } from './conexion.js'
 import { VEHICULOS_DEMO } from './vehiculos-demo.js'
 
-// La clase .js habilita las animaciones de aparición. Se añade aquí (y no en
-// el <head>) para que el contenido siga visible si este módulo no carga.
+// la clase .js habilita las animaciones de aparicion. se anade aqui (y no en
+// el <head>) para que el contenido siga visible si este modulo no carga.
 document.documentElement.classList.add('js')
 
 /* =========================================================
-   1. Utilidades y estado
+   1. utilidades y estado
    ========================================================= */
 
 const $ = (id) => document.getElementById(id)
 
-// Respaldo local (SVG en línea): no depende de servicios externos y se ve
-// igual en tema claro u oscuro. Evita huecos blancos si una foto falla.
+// respaldo local (svg en linea): no depende de servicios externos y se ve
+// igual en tema claro u oscuro. evita huecos blancos si una foto falla.
 const IMAGEN_FALLBACK = "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'500'%20height%3D'350'%20viewBox%3D'0%200%20500%20350'%3E%3Crect%20width%3D'500'%20height%3D'350'%20fill%3D'%23f1f5f9'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%2394a3b8'%20stroke-width%3D'10'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20opacity%3D'.55'%3E%3Ccircle%20cx%3D'250'%20cy%3D'158'%20r%3D'54'%2F%3E%3Cpath%20d%3D'M250%2082v26M250%20208v26M174%20158h26M300%20158h26M196%20104l18%2018M304%20212l-18-18M304%20104l-18%2018M196%20212l18-18'%2F%3E%3C%2Fg%3E%3Ctext%20x%3D'250'%20y%3D'288'%20font-family%3D'Segoe%20UI%2CArial%2Csans-serif'%20font-size%3D'22'%20fill%3D'%2394a3b8'%20text-anchor%3D'middle'%20letter-spacing%3D'3'%3EREPUESTO%3C%2Ftext%3E%3C%2Fsvg%3E"
 const CLAVE_TEMA = 'autoparts-theme'
 const CLAVE_CARRITO = 'autoparts-cart'
@@ -69,7 +69,7 @@ function imagenSegura(url) {
     const parsed = new URL(limpia)
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href
   } catch {
-    // La URL no es válida: se usa la imagen de respaldo.
+    // la url no es valida: se usa la imagen de respaldo.
   }
 
   return IMAGEN_FALLBACK
@@ -79,8 +79,8 @@ function atributoImagen(url, alt) {
   return `src="${escapar(imagenSegura(url))}" alt="${escapar(alt || 'Repuesto')}" loading="lazy" decoding="async"`
 }
 
-// Si una foto externa falla (bloqueo, 404 o URL rota) se sustituye por el
-// respaldo local una sola vez. El evento "error" no burbujea: se captura.
+// si una foto externa falla (bloqueo, 404 o url rota) se sustituye por el
+// respaldo local una sola vez. el evento "error" no burbujea: se captura.
 function iniciarRespaldoImagenes() {
   document.addEventListener('error', (evento) => {
     const imagen = evento.target
@@ -115,7 +115,7 @@ const CATEGORIAS_VISIBLES = CATEGORIAS.filter((categoria) => categoria.id !== 'o
 const CATEGORIAS_POR_ID = new Map(CATEGORIAS.map((categoria) => [categoria.id, categoria]))
 
 function clasificarProducto(producto) {
-  // Los códigos internos suelen describir la categoría (ej. "motor1"); se
+  // los codigos internos suelen describir la categoria (ej. "motor1"); se
   // incluyen para no depender de nombres comerciales ambiguos.
   const texto = normalizar([
     producto?.nombre,
@@ -203,7 +203,7 @@ function guardarCarrito() {
   try {
     localStorage.setItem(CLAVE_CARRITO, JSON.stringify(estado.carrito))
   } catch {
-    // Sin almacenamiento disponible: el carrito sigue funcionando en memoria.
+    // sin almacenamiento disponible: el carrito sigue funcionando en memoria.
   }
 }
 
@@ -226,7 +226,7 @@ const estado = {
 }
 
 /* =========================================================
-   2. Tema, avisos y animaciones de interfaz
+   2. tema, avisos y animaciones de interfaz
    ========================================================= */
 
 const prefiereMenosMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -260,7 +260,7 @@ function aplicarTema(tema, animar = true) {
   try {
     localStorage.setItem(CLAVE_TEMA, normalizado)
   } catch {
-    // Sin almacenamiento disponible: el tema se mantiene durante la sesión.
+    // sin almacenamiento disponible: el tema se mantiene durante la sesion.
   }
 
   const meta = $('metaThemeColor')
@@ -357,7 +357,7 @@ function iniciarInterfaz() {
 }
 
 /* =========================================================
-   3. Datos: productos, vehículos y compatibilidad
+   3. datos: productos, vehiculos y compatibilidad
    ========================================================= */
 
 async function cargarProductos() {
@@ -496,7 +496,7 @@ function mostrarAvisoVehiculos(texto, esDemo = false) {
 }
 
 /* =========================================================
-   4. Catálogo: tarjetas, filtros y paginación
+   4. catalogo: tarjetas, filtros y paginacion
    ========================================================= */
 
 function iconoCategoria(categoriaId) {
@@ -712,7 +712,7 @@ function renderPaginacion() {
 }
 
 /* =========================================================
-   4b. Buscador por catálogo (sección destacada)
+   4b. buscador por catalogo (seccion destacada)
    ========================================================= */
 
 function contarPorCategoria() {
@@ -883,7 +883,7 @@ function verCatalogoCompletoDesdeBuscador() {
 }
 
 /* =========================================================
-   4c. Detalle de producto y eventos del catálogo
+   4c. detalle de producto y eventos del catalogo
    ========================================================= */
 
 function verProducto(id) {
@@ -1005,7 +1005,7 @@ function iniciarEventosCatalogo() {
     activarModo(botonModo.dataset.irModo === 'catalogo' ? 'catalogo' : 'vehiculo', { focus: false })
   })
 
-  /* --- Buscador por catálogo --- */
+  /* --- buscador por catalogo --- */
   $('buscarPorCatalogo')?.addEventListener('input', (evento) => {
     estado.busquedaCatalogo = evento.target.value
     renderResultadosCatalogo()
@@ -1026,13 +1026,13 @@ function iniciarEventosCatalogo() {
 
   $('verTodosCatalogo')?.addEventListener('click', verCatalogoCompletoDesdeBuscador)
 
-  /* --- Portada --- */
+  /* --- portada --- */
   $('heroSearch')?.addEventListener('submit', (evento) => {
     evento.preventDefault()
     buscarDesdePortada()
   })
 
-  /* --- Catálogo principal --- */
+  /* --- catalogo principal --- */
   $('buscarCatalogo')?.addEventListener('input', (evento) => {
     const portada = $('buscarOem')
     if (portada) portada.value = evento.target.value
@@ -1083,7 +1083,7 @@ function iniciarEventosCatalogo() {
     $('catalogo')?.scrollIntoView({ behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth' })
   })
 
-  /* --- Acciones dinámicas (tarjetas, estados vacíos y detalle) --- */
+  /* --- acciones dinamicas (tarjetas, estados vacios y detalle) --- */
   document.addEventListener('click', (evento) => {
     const reintentar = evento.target.closest('[data-reintentar-productos]')
     if (reintentar) {
@@ -1124,14 +1124,14 @@ function iniciarEventosCatalogo() {
 }
 
 /* =========================================================
-   5. Buscador por vehículo
+   5. buscador por vehiculo
    ========================================================= */
 
 function valoresUnicos(valores) {
   return [...new Set(valores.map((valor) => String(valor ?? '').trim()).filter(Boolean))]
 }
 
-// "toyota" → "Toyota" solo para mostrar; el value del <option> no cambia.
+// la marca se muestra con inicial en mayuscula; el value del <option> no cambia.
 function titulo(valor) {
   return String(valor ?? '').replace(/(^|[\s-])(\p{L})/gu, (_coincidencia, separador, letra) => separador + letra.toUpperCase())
 }
@@ -1382,7 +1382,7 @@ function iniciarEventosVehiculo() {
 }
 
 /* =========================================================
-   6. Carrito
+   6. carrito
    ========================================================= */
 
 function totalesCarrito() {
@@ -1614,7 +1614,7 @@ function abrirCheckoutDesdeCarrito() {
 }
 
 function iniciarEventosCarrito() {
-  // Al abrir el carrito se retiran los avisos para no tapar el resumen.
+  // al abrir el carrito se retiran los avisos para no tapar el resumen.
   $('carrito')?.addEventListener('show.bs.offcanvas', limpiarAvisos)
 
   $('cartItems')?.addEventListener('click', (evento) => {
@@ -1640,7 +1640,7 @@ function iniciarEventosCarrito() {
 }
 
 /* =========================================================
-   7. Checkout simulado
+   7. checkout simulado
    ========================================================= */
 
 const ERRORES_CHECKOUT = {
@@ -2000,7 +2000,7 @@ function iniciarEventosCheckout() {
 }
 
 /* =========================================================
-   8. Autenticación con Supabase
+   8. autenticacion con supabase
    ========================================================= */
 
 function mostrarAlertaAuth(mensaje, ok = false) {
@@ -2206,7 +2206,7 @@ function iniciarEventosAuth() {
 }
 
 /* =========================================================
-   9. Inicialización
+   9. inicializacion
    ========================================================= */
 
 function iniciarRespaldoCatalogo() {

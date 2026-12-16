@@ -1,5 +1,5 @@
 /* =========================================================
-   AutoParts · buscador por vehículo / catálogo y filtros
+   autoparts · buscador por vehiculo / catalogo y filtros
    ========================================================= */
 
 .search-section {
@@ -32,7 +32,7 @@
   white-space: nowrap;
 }
 
-/* ---------- elección de modo ---------- */
+/* ---------- eleccion de modo ---------- */
 .search-mode-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -47,7 +47,7 @@
   width: 100%;
   padding: 20px 21px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 14px;
   color: var(--text);
   background: var(--panel-grad);
   text-align: left;
@@ -67,7 +67,7 @@
   background: radial-gradient(420px circle at 12% 50%, var(--secondary-soft), transparent 65%);
 }
 .search-mode-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--primary-border);
   box-shadow: var(--shadow-md);
 }
@@ -147,17 +147,17 @@
   border-color: var(--secondary);
 }
 
-/* ---------- Paneles ---------- */
+/* ---------- paneles ---------- */
 .search-panel {
-  padding: 26px;
+  padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--panel-grad);
   box-shadow: var(--shadow-sm);
   animation: panelIn .38s cubic-bezier(.22, 1, .36, 1) both;
 }
 
-/* ---------- buscador por vehículo ---------- */
+/* ---------- buscador por vehiculo ---------- */
 .vehicle-toolbar {
   display: flex;
   align-items: center;
@@ -283,7 +283,7 @@
 }
 .vehicle-summary .btn-clear { margin-left: auto; }
 
-/* ---------- Resultados ---------- */
+/* ---------- resultados ---------- */
 .search-results-head {
   display: flex;
   align-items: center;
@@ -335,7 +335,7 @@
 }
 .search-hint button:hover { color: var(--primary-hover); text-decoration: underline; }
 
-/* ---------- buscador por catálogo ---------- */
+/* ---------- buscador por catalogo ---------- */
 .catalog-search-row {
   display: flex;
   align-items: center;
@@ -408,7 +408,7 @@
   background: var(--surface);
 }
 
-/* ---------- filtros del catálogo principal ---------- */
+/* ---------- filtros del catalogo principal ---------- */
 .catalog-heading { margin-bottom: 25px; }
 .catalog-total {
   display: inline-flex;
@@ -422,7 +422,7 @@
 .filter-panel {
   padding: 22px;
   border: 1px solid var(--border);
-  border-radius: 17px;
+  border-radius: 14px;
   background: var(--panel-grad);
 }
 .form-label {
@@ -494,7 +494,7 @@
   font-size: .78rem;
 }
 
-/* ---------- estado vacío ---------- */
+/* ---------- estado vacio ---------- */
 .empty-state {
   padding: clamp(45px, 8vw, 72px) 24px;
   border: 1px solid var(--border);
@@ -530,7 +530,7 @@
 }
 .empty-state .btn { margin-top: 18px; }
 
-/* ---------- paginación ---------- */
+/* ---------- paginacion ---------- */
 .pagination { gap: 6px; }
 .pagination .page-link {
   min-width: 39px;

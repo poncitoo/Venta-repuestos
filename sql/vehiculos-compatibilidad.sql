@@ -1,18 +1,18 @@
 -- =========================================================
--- AutoParts · Vehículos y compatibilidad de repuestos
+-- autoparts · vehiculos y compatibilidad de repuestos
 -- =========================================================
--- El storefront funciona con estas dos tablas:
---   * public.vehiculos      → marca, modelo, año y motorización
---   * public.compatibilidad → qué producto sirve para qué vehículo
+-- el storefront funciona con estas dos tablas:
+--   * public.vehiculos      → marca, modelo, ano y motorizacion
+--   * public.compatibilidad → que producto sirve para que vehiculo
 --
--- Si las tablas ya existen (como en el proyecto actual), este script solo
--- agrega índices y políticas de lectura. Ejecútalo en el SQL Editor de
--- Supabase como propietario del proyecto.
+-- si las tablas ya existen (como en el proyecto actual), este script solo
+-- agrega indices y politicas de lectura. ejecutalo en el sql editor de
+-- supabase como propietario del proyecto.
 --
--- IMPORTANTE: el panel Admin.html actual escribe con la clave pública y no
--- inicia sesión, por lo que las políticas de escritura para "anon" están
--- incluidas más abajo solo para no romperlo. En producción conviene mover
--- el panel a Supabase Auth y eliminar ese bloque.
+-- importante: el panel admin.html actual escribe con la clave publica y no
+-- inicia sesion, por lo que las politicas de escritura para "anon" estan
+-- incluidas mas abajo solo para no romperlo. en produccion conviene mover
+-- el panel a supabase auth y eliminar ese bloque.
 -- =========================================================
 
 create table if not exists public.vehiculos (
@@ -31,8 +31,8 @@ create table if not exists public.compatibilidad (
   creado_en timestamptz not null default now()
 );
 
--- Evita registrar el mismo vínculo dos veces. Si ya hay duplicados, elimínalos
--- antes de crear el índice único.
+-- evita registrar el mismo vinculo dos veces. si ya hay duplicados, eliminalos
+-- antes de crear el indice unico.
 create unique index if not exists compatibilidad_producto_vehiculo_uidx
   on public.compatibilidad (producto_id, vehiculo_id);
 
@@ -45,7 +45,7 @@ create index if not exists compatibilidad_vehiculo_idx
 alter table public.vehiculos enable row level security;
 alter table public.compatibilidad enable row level security;
 
--- Lectura pública: la usa el storefront para los selectores y el filtrado.
+-- lectura publica: la usa el storefront para los selectores y el filtrado.
 drop policy if exists "vehiculos lectura publica" on public.vehiculos;
 create policy "vehiculos lectura publica"
   on public.vehiculos for select
@@ -58,8 +58,8 @@ create policy "compatibilidad lectura publica"
   to anon, authenticated
   using (true);
 
--- Escritura desde el panel actual (clave pública, sin sesión).
--- Elimina este bloque cuando Admin.html use Supabase Auth.
+-- escritura desde el panel actual (clave publica, sin sesion).
+-- elimina este bloque cuando admin.html use supabase auth.
 drop policy if exists "vehiculos escritura admin demo" on public.vehiculos;
 create policy "vehiculos escritura admin demo"
   on public.vehiculos for all

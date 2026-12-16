@@ -1,5 +1,5 @@
 /* =========================================================
-   AutoParts · Carrito, checkout simulado, autenticación,
+   autoparts · carrito, checkout simulado, autenticacion,
    modales y avisos flotantes
    ========================================================= */
 
@@ -211,7 +211,7 @@
 }
 .cart-secure-note i { color: var(--success); }
 
-/* ---------- Checkout ---------- */
+/* ---------- checkout ---------- */
 .checkout-modal .modal-content { overflow: hidden; }
 .checkout-modal .modal-header { padding: 18px 24px; align-items: flex-start; }
 .checkout-modal .modal-body { padding: 0; }
@@ -475,7 +475,7 @@
 .checkout-submit { min-height: 50px; margin-top: 12px; }
 .checkout-modal .alert { font-size: .78rem; }
 
-/* ---------- Pantalla de compra exitosa ---------- */
+/* ---------- pantalla de compra exitosa ---------- */
 .checkout-success {
   padding: 40px 24px 44px;
   text-align: center;
@@ -582,7 +582,7 @@
 }
 .success-actions .btn { min-height: 44px; }
 
-/* ---------- Autenticación ---------- */
+/* ---------- autenticacion ---------- */
 .auth-nav { position: relative; }
 .auth-user { position: relative; }
 .auth-user-btn {
@@ -666,7 +666,7 @@
 .auth-switch button:hover { color: var(--primary-hover); }
 .auth-modal .alert { font-size: .82rem; }
 
-/* ---------- Avisos flotantes ---------- */
+/* ---------- avisos flotantes ---------- */
 .toast-stack {
   position: fixed;
   left: 20px;

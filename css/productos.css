@@ -1,21 +1,21 @@
 /* =========================================================
-   AutoParts · categorías visuales, tarjetas de producto,
-   botones, nosotros y pie de página
+   autoparts · categorias visuales, tarjetas de producto,
+   botones, nosotros y pie de pagina
    ========================================================= */
 
-/* ---------- categorías con imagen ---------- */
+/* ---------- categorias con imagen ---------- */
 .category-card {
   position: relative;
   display: block;
   height: 230px;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--surface);
   transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
 }
 .category-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   border-color: var(--primary-border);
   box-shadow: var(--shadow-md);
 }
@@ -61,7 +61,7 @@
   font-size: .72rem;
 }
 
-/* ---------- botones de acción ---------- */
+/* ---------- botones de accion ---------- */
 .btn-primary-custom {
   display: inline-flex;
   align-items: center;
@@ -115,13 +115,13 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 17px;
+  border-radius: 14px;
   background: var(--card-grad);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .02) inset;
   transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
 }
 .product-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-3px);
   border-color: var(--primary-border);
   box-shadow: var(--shadow-md), 0 0 0 1px var(--primary-soft);
 }
@@ -261,7 +261,7 @@
 }
 .btn-added:hover { background: var(--success) !important; }
 
-/* Aparición progresiva de tarjetas. */
+/* aparicion progresiva de tarjetas. */
 .product-enter {
   animation: productEnter .5s cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: calc(var(--i, 0) * 55ms);
@@ -307,7 +307,7 @@
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--surface);
 }
 .about-image { min-height: 350px; }

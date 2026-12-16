@@ -1,5 +1,5 @@
 /* =========================================================
-   AutoParts · Animaciones, responsive y reducción de
+   autoparts · animaciones, responsive y reduccion de
    movimiento del sistema
    ========================================================= */
 
@@ -39,7 +39,7 @@
 }
 .fade-up { animation: fadeUp .45s ease both; }
 
-/* ---------- Escritorio / portátil ---------- */
+/* ---------- escritorio / portatil ---------- */
 @media (min-width: 992px) {
   .navbar-collapse { order: 2; flex-grow: 1; }
   .nav-utility { order: 3; }
@@ -86,8 +86,8 @@
   .nav-link { padding: .65rem .2rem; }
   .nav-link::after { left: .2rem; right: .2rem; }
   .hero-premium { min-height: 570px; background-position: 58% center; }
-  .hero-content { padding-top: 65px; padding-bottom: 65px; }
-  .hero-premium h1 { font-size: clamp(2.55rem, 12vw, 3.8rem); letter-spacing: -2px; }
+  .hero-content { padding-top: 72px; padding-bottom: 82px; }
+  .hero-premium h1 { font-size: clamp(2.55rem, 11vw, 3.8rem); letter-spacing: -.045em; }
   .hero-description { font-size: .94rem; }
   .hero-search { flex-wrap: wrap; padding: 10px 12px; }
   .hero-search input { flex-basis: calc(100% - 40px); }
@@ -111,7 +111,8 @@
   .category-card { height: 185px; }
   .category-label { left: 12px; bottom: 12px; }
   .category-label strong { font-size: 1rem; }
-  .benefit-card { padding: 16px; }
+  .benefits-section { margin-top: -24px; }
+  .benefit-card { min-height: 84px; padding: 16px; }
   .product-image { height: 190px; }
   .results-bar { flex-direction: column; gap: 5px; }
   .product-footer { align-items: center; }
@@ -127,8 +128,7 @@
 @media (max-width: 575.98px) {
   .container { --bs-gutter-x: 1.6rem; }
   .hero-premium { min-height: 590px; }
-  .hero-premium h1 { font-size: clamp(2.45rem, 13.4vw, 3.4rem); }
-  .benefits-section { padding-top: 20px; }
+  .hero-premium h1 { font-size: clamp(2.4rem, 10.4vw, 3.4rem); }
   .search-panel { padding: 15px; }
   .search-mode-card { gap: 12px; }
   .search-mode-copy small { font-size: .76rem; }
