@@ -1,33 +1,13 @@
-/**
- * AutoParts · Lógica del storefront
- *
- * Secciones:
- *  1. Utilidades y estado
- *  2. Tema, avisos y animaciones de interfaz
- *  3. Datos (Supabase y respaldo de demostración)
- *  4. Catálogo y buscador por catálogo
- *  5. Buscador por vehículo
- *  6. Carrito
- *  7. Checkout simulado
- *  8. Autenticación
- *  9. Inicialización
- */
-
 import { supabase } from './conexion.js'
 import { VEHICULOS_DEMO } from './vehiculos-demo.js'
 
-// La clase .js habilita las animaciones de aparición. Se añade aquí (y no en
-// el <head>) para que el contenido siga visible si este módulo no carga.
+
 document.documentElement.classList.add('js')
 
-/* =========================================================
-   1. Utilidades y estado
-   ========================================================= */
 
 const $ = (id) => document.getElementById(id)
 
-// Respaldo local (SVG en línea): no depende de servicios externos y se ve
-// igual en tema claro u oscuro. Evita huecos blancos si una foto falla.
+
 const IMAGEN_FALLBACK = "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'500'%20height%3D'350'%20viewBox%3D'0%200%20500%20350'%3E%3Crect%20width%3D'500'%20height%3D'350'%20fill%3D'%23f1f5f9'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%2394a3b8'%20stroke-width%3D'10'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20opacity%3D'.55'%3E%3Ccircle%20cx%3D'250'%20cy%3D'158'%20r%3D'54'%2F%3E%3Cpath%20d%3D'M250%2082v26M250%20208v26M174%20158h26M300%20158h26M196%20104l18%2018M304%20212l-18-18M304%20104l-18%2018M196%20212l18-18'%2F%3E%3C%2Fg%3E%3Ctext%20x%3D'250'%20y%3D'288'%20font-family%3D'Segoe%20UI%2CArial%2Csans-serif'%20font-size%3D'22'%20fill%3D'%2394a3b8'%20text-anchor%3D'middle'%20letter-spacing%3D'3'%3EREPUESTO%3C%2Ftext%3E%3C%2Fsvg%3E"
 const CLAVE_TEMA = 'autoparts-theme'
 const CLAVE_CARRITO = 'autoparts-cart'
@@ -116,7 +96,7 @@ const CATEGORIAS_POR_ID = new Map(CATEGORIAS.map((categoria) => [categoria.id, c
 
 function clasificarProducto(producto) {
   // Los códigos internos suelen describir la categoría (ej. "motor1"); se
-  // incluyen para no depender de nombres comerciales ambiguos.
+  // incluyen para no depender de nombres comerciales ambiguos
   const texto = normalizar([
     producto?.nombre,
     producto?.descripcion,
@@ -225,9 +205,7 @@ const estado = {
   productosCargados: false,
 }
 
-/* =========================================================
-   2. Tema, avisos y animaciones de interfaz
-   ========================================================= */
+
 
 const prefiereMenosMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -356,9 +334,6 @@ function iniciarInterfaz() {
   })
 }
 
-/* =========================================================
-   3. Datos: productos, vehículos y compatibilidad
-   ========================================================= */
 
 async function cargarProductos() {
   const contenedor = $('listaProductos')
@@ -495,9 +470,6 @@ function mostrarAvisoVehiculos(texto, esDemo = false) {
   aviso.classList.toggle('is-ok', !esDemo)
 }
 
-/* =========================================================
-   4. Catálogo: tarjetas, filtros y paginación
-   ========================================================= */
 
 function iconoCategoria(categoriaId) {
   return CATEGORIAS_POR_ID.get(categoriaId)?.icono || 'bi-box-seam'
@@ -711,9 +683,6 @@ function renderPaginacion() {
   paginacion.innerHTML = botones.join('')
 }
 
-/* =========================================================
-   4b. Buscador por catálogo (sección destacada)
-   ========================================================= */
 
 function contarPorCategoria() {
   const conteos = new Map(CATEGORIAS_VISIBLES.map((categoria) => [categoria.id, 0]))
@@ -882,9 +851,6 @@ function verCatalogoCompletoDesdeBuscador() {
   mostrarToast('Filtros aplicados al catálogo completo.', 'info')
 }
 
-/* =========================================================
-   4c. Detalle de producto y eventos del catálogo
-   ========================================================= */
 
 function verProducto(id) {
   const producto = estado.productos.find((item) => String(item.id) === String(id))
@@ -1026,13 +992,13 @@ function iniciarEventosCatalogo() {
 
   $('verTodosCatalogo')?.addEventListener('click', verCatalogoCompletoDesdeBuscador)
 
-  /* --- Portada --- */
+ 
   $('heroSearch')?.addEventListener('submit', (evento) => {
     evento.preventDefault()
     buscarDesdePortada()
   })
 
-  /* --- Catálogo principal --- */
+  
   $('buscarCatalogo')?.addEventListener('input', (evento) => {
     const portada = $('buscarOem')
     if (portada) portada.value = evento.target.value
@@ -1123,9 +1089,6 @@ function iniciarEventosCatalogo() {
   })
 }
 
-/* =========================================================
-   5. Buscador por vehículo
-   ========================================================= */
 
 function valoresUnicos(valores) {
   return [...new Set(valores.map((valor) => String(valor ?? '').trim()).filter(Boolean))]
@@ -1381,9 +1344,6 @@ function iniciarEventosVehiculo() {
   })
 }
 
-/* =========================================================
-   6. Carrito
-   ========================================================= */
 
 function totalesCarrito() {
   const total = estado.carrito.reduce(
@@ -1614,7 +1574,7 @@ function abrirCheckoutDesdeCarrito() {
 }
 
 function iniciarEventosCarrito() {
-  // Al abrir el carrito se retiran los avisos para no tapar el resumen.
+  // al abrir el carrito se retiran los avisos para no tapar el resumen
   $('carrito')?.addEventListener('show.bs.offcanvas', limpiarAvisos)
 
   $('cartItems')?.addEventListener('click', (evento) => {
@@ -1639,9 +1599,6 @@ function iniciarEventosCarrito() {
   $('finalizarCompra')?.addEventListener('click', abrirCheckoutDesdeCarrito)
 }
 
-/* =========================================================
-   7. Checkout simulado
-   ========================================================= */
 
 const ERRORES_CHECKOUT = {
   checkoutName: 'errorName',
@@ -1999,9 +1956,7 @@ function iniciarEventosCheckout() {
   })
 }
 
-/* =========================================================
-   8. Autenticación con Supabase
-   ========================================================= */
+
 
 function mostrarAlertaAuth(mensaje, ok = false) {
   const alerta = $('authAlert')
@@ -2105,6 +2060,25 @@ function iniciarEventosAuth() {
   })
 
   $('irRegistro')?.addEventListener('click', () => alternarFormularioAuth(true))
+  $('btnGoogleLogin')?.addEventListener('click', async () => {
+  limpiarAlertaAuth()
+
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin
+      }
+    })
+
+    if (error) {
+      mostrarAlertaAuth(error.message)
+    }
+  } catch (error) {
+    console.error('Error con Google:', error)
+    mostrarAlertaAuth('No se pudo iniciar sesión con Google.')
+  }
+})
   $('irLogin')?.addEventListener('click', () => alternarFormularioAuth(false))
 
   authModalEl?.addEventListener('show.bs.modal', () => alternarFormularioAuth(false))
@@ -2205,9 +2179,7 @@ function iniciarEventosAuth() {
   })
 }
 
-/* =========================================================
-   9. Inicialización
-   ========================================================= */
+
 
 function iniciarRespaldoCatalogo() {
   window.setTimeout(() => {
