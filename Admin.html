@@ -22,7 +22,7 @@
           <span>AutoParts</span>
         </a>
         <span class="sep">/</span>
-        <span class="crumb">Inventario</span>
+        <span class="crumb" id="crumbActual">Inventario</span>
       </div>
 
       <a href="index.html" class="btn-link-back">
@@ -32,6 +32,17 @@
   </header>
 
   <main class="container-fluid px-lg-4 py-4 pb-5">
+    <nav class="admin-tabs" role="tablist" aria-label="Secciones del panel">
+      <button type="button" class="admin-tab is-active" id="tabInventario" role="tab" aria-selected="true" aria-controls="vistaInventario" data-vista="inventario">
+        <i class="bi bi-box-seam" aria-hidden="true"></i> Inventario
+      </button>
+      <button type="button" class="admin-tab" id="tabPedidos" role="tab" aria-selected="false" aria-controls="vistaPedidos" data-vista="pedidos" tabindex="-1">
+        <i class="bi bi-receipt" aria-hidden="true"></i> Gestión de pedidos
+        <span class="tab-count d-none" id="badgePedidos">0</span>
+      </button>
+    </nav>
+
+    <div class="admin-vista" id="vistaInventario" role="tabpanel" aria-labelledby="tabInventario">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 pb-3 border-line">
       <div>
         <h1 class="page-title mb-1">Inventario y repuestos</h1>
@@ -188,6 +199,90 @@
         </div>
       </div>
     </div>
+    </div>
+
+    <div class="admin-vista" id="vistaPedidos" role="tabpanel" aria-labelledby="tabPedidos" hidden>
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 pb-3 border-line">
+        <div>
+          <h1 class="page-title mb-1">Gestión de pedidos</h1>
+          <p class="page-sub mb-0" id="resumenPedidos">Cargando pedidos...</p>
+        </div>
+
+        <button type="button" class="btn-secondary-clean" id="btnActualizarPedidos">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> <span>Actualizar</span>
+        </button>
+      </div>
+
+      <div id="msgPedidos" class="alert d-none mb-4" role="alert"></div>
+
+      <div class="aviso-esquema" id="avisoEsquemaPedidos" role="status" hidden>
+        <i class="bi bi-database-exclamation" aria-hidden="true"></i>
+        <div>
+          La base de datos aún no tiene la fecha ni los datos de contacto/entrega del pedido.
+          Ejecuta <code>sql/pedidos-rf16.sql</code> en el SQL Editor de Supabase para habilitarlos;
+          mientras tanto se muestran los datos disponibles (productos desde <code>detalle_json</code>).
+        </div>
+      </div>
+
+      <section aria-label="Listado de pedidos">
+        <div class="pedidos-toolbar">
+          <div class="search-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" id="buscarPedido" class="form-control form-control-sm" placeholder="Buscar por N° de pedido o cliente" aria-label="Buscar pedidos por número de pedido o nombre del cliente" autocomplete="off">
+          </div>
+
+          <div class="filtros-estado" id="filtrosEstado" role="group" aria-label="Filtrar pedidos por estado">
+            <button type="button" class="filtro-pill is-active" data-estado-filtro="todos" aria-pressed="true">
+              Todos <span class="filtro-count" data-count-estado="todos">0</span>
+            </button>
+            <button type="button" class="filtro-pill estado-pendiente" data-estado-filtro="pendiente" aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span> Pendiente <span class="filtro-count" data-count-estado="pendiente">0</span>
+            </button>
+            <button type="button" class="filtro-pill estado-en_preparacion" data-estado-filtro="en_preparacion" aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span> En preparación <span class="filtro-count" data-count-estado="en_preparacion">0</span>
+            </button>
+            <button type="button" class="filtro-pill estado-listo_para_retiro" data-estado-filtro="listo_para_retiro" aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span> Listo para retiro <span class="filtro-count" data-count-estado="listo_para_retiro">0</span>
+            </button>
+            <button type="button" class="filtro-pill estado-despachado" data-estado-filtro="despachado" aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span> Despachado <span class="filtro-count" data-count-estado="despachado">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div class="d-flex align-items-baseline gap-2">
+            <h2 class="section-title mb-0">Pedidos</h2>
+            <span id="contadorPedidos" class="hint mono">0</span>
+          </div>
+        </div>
+
+        <div class="table-box">
+          <div class="table-responsive table-scroll">
+            <table class="table tabla-pedidos align-middle mb-0">
+              <caption class="visually-hidden">Pedidos registrados por los clientes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pedido</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Productos</th>
+                  <th scope="col" class="text-end">Total</th>
+                  <th scope="col">Entrega</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" style="width:190px">Cambiar estado</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpoPedidos">
+                <tr>
+                  <td colspan="8" class="text-center hint py-4">Cargando pedidos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="tituloModalEditar" aria-hidden="true">
@@ -249,6 +344,30 @@
       </div>
     </div>
   </div>
+
+  <div class="modal fade" id="modalDetallePedido" tabindex="-1" aria-labelledby="tituloDetallePedido" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content modal-sobrio">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tituloDetallePedido">Detalle del pedido</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body" id="detallePedidoBody"></div>
+
+        <div class="modal-footer detalle-footer">
+          <div class="estado-control estado-control-modal">
+            <label class="form-label mb-0" for="detalleEstadoSelect">Estado</label>
+            <select id="detalleEstadoSelect" class="form-select form-select-sm estado-select" aria-label="Cambiar estado del pedido"></select>
+            <span class="spinner-border spinner-border-sm estado-spinner" role="status" aria-hidden="true"></span>
+          </div>
+          <button type="button" class="btn-secondary-clean" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts-pedidos" id="toastsPedidos" aria-live="polite" aria-atomic="false"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module" src="./admin.js"></script>
