@@ -1,5 +1,38 @@
 import { supabase } from './conexion.js'
 
+let adminVerificado = false
+
+async function verificarAdmin() {
+  const accesoDenegado = document.getElementById('accesoDenegado')
+
+  try {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    if (sessionError) throw sessionError
+    if (!session) {
+      location.href = 'index.html'
+      return false
+    }
+
+    const { data, error } = await supabase
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', session.user.id)
+      .maybeSingle()
+
+    if (error) throw error
+    if (!data) {
+      if (accesoDenegado) accesoDenegado.hidden = false
+      return false
+    }
+
+    return true
+  } catch (error) {
+    console.error('No se pudo verificar el acceso de administrador:', error)
+    if (accesoDenegado) accesoDenegado.hidden = false
+    return false
+  }
+}
+
 const el = {
   msg: document.getElementById('msg'),
   resumenLinea: document.getElementById('resumenLinea'),
@@ -98,6 +131,8 @@ async function correrYActualizar(op, textoOk) {
 }
 
 async function cargarTodo() {
+  if (!adminVerificado) return
+
   const [rProd, rVeh, rComp] = await Promise.all([
     supabase.from('productos').select('*').order('id', { ascending: true }),
     supabase.from('vehiculos').select('*').order('id', { ascending: true }),
@@ -386,8 +421,6 @@ el.btnSubir?.addEventListener('click', async () => {
   }
 })
 
-cargarTodo()
-
 /* =========================================================
    RF16 · Gestión de pedidos (solo panel administrativo)
    ========================================================= */
@@ -646,7 +679,7 @@ function ocultarMensajePedidos() {
 }
 
 async function cargarPedidos({ notificar = false } = {}) {
-  if (!elPed.cuerpoPedidos || statePedidos.cargando) return false
+  if (!adminVerificado || !elPed.cuerpoPedidos || statePedidos.cargando) return false
 
   statePedidos.cargando = true
   statePedidos.error = null
@@ -1287,4 +1320,10 @@ function inicializarPedidos() {
   cargarPedidos()
 }
 
-inicializarPedidos()
+verificarAdmin().then((ok) => {
+  if (!ok) return
+  adminVerificado = true
+  document.querySelector('main').hidden = false
+  cargarTodo()
+  inicializarPedidos()
+})

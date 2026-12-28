@@ -2059,6 +2059,37 @@ function iniciarEventosAuth() {
     if (evento.key === 'Escape') cerrarMenuAuth()
   })
 
+  $('btnPanelAdmin')?.addEventListener('click', async () => {
+    const usuario = estado.usuarioActual
+    if (!usuario) return
+
+    cerrarMenuAuth()
+    const boton = $('btnPanelAdmin')
+    if (boton) boton.disabled = true
+
+    try {
+      const { data, error } = await supabase
+        .from('admins')
+        .select('user_id')
+        .eq('user_id', usuario.id)
+        .maybeSingle()
+
+      if (error) {
+        console.error('No se pudieron verificar los permisos de administrador:', error)
+        mostrarToast('No pudimos verificar tus permisos. Intenta de nuevo.', 'warning')
+      } else if (data) {
+        location.href = 'Admin.html'
+      } else {
+        mostrarToast('No eres administrador.', 'danger')
+      }
+    } catch (error) {
+      console.error('No se pudieron verificar los permisos de administrador:', error)
+      mostrarToast('No pudimos verificar tus permisos. Intenta de nuevo.', 'warning')
+    } finally {
+      if (boton) boton.disabled = false
+    }
+  })
+
   $('irRegistro')?.addEventListener('click', () => alternarFormularioAuth(true))
   $('btnGoogleLogin')?.addEventListener('click', async () => {
   limpiarAlertaAuth()
