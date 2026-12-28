@@ -1,5 +1,6 @@
 import { supabase } from './conexion.js'
 import { VEHICULOS_DEMO } from './vehiculos-demo.js'
+import { generarComprobantePdf, nombreArchivoComprobante } from './comprobante-pdf.js'
 
 
 document.documentElement.classList.add('js')
@@ -11,6 +12,31 @@ const $ = (id) => document.getElementById(id)
 const IMAGEN_FALLBACK = "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'500'%20height%3D'350'%20viewBox%3D'0%200%20500%20350'%3E%3Crect%20width%3D'500'%20height%3D'350'%20fill%3D'%23f1f5f9'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%2394a3b8'%20stroke-width%3D'10'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20opacity%3D'.55'%3E%3Ccircle%20cx%3D'250'%20cy%3D'158'%20r%3D'54'%2F%3E%3Cpath%20d%3D'M250%2082v26M250%20208v26M174%20158h26M300%20158h26M196%20104l18%2018M304%20212l-18-18M304%20104l-18%2018M196%20212l18-18'%2F%3E%3C%2Fg%3E%3Ctext%20x%3D'250'%20y%3D'288'%20font-family%3D'Segoe%20UI%2CArial%2Csans-serif'%20font-size%3D'22'%20fill%3D'%2394a3b8'%20text-anchor%3D'middle'%20letter-spacing%3D'3'%3EREPUESTO%3C%2Ftext%3E%3C%2Fsvg%3E"
 const CLAVE_TEMA = 'autoparts-theme'
 const CLAVE_CARRITO = 'autoparts-cart'
+
+// Datos del local y costos de entrega. Ajusta estos valores si cambian las
+// condiciones comerciales de AutoParts.
+const TIENDA = {
+  nombre: 'AutoParts',
+  // Dirección de demostración: reemplázala por la dirección real del local.
+  direccion: 'Av. Principal 1234, Santiago Centro, Santiago',
+}
+
+const COSTO_ENVIO_DOMICILIO = 3990
+
+const METODOS_ENTREGA = {
+  despacho: {
+    etiqueta: 'Envío a domicilio',
+    etiquetaCorta: 'Envío a domicilio',
+    etiquetaDireccion: 'Dirección de entrega',
+    icono: 'bi-truck',
+  },
+  retiro: {
+    etiqueta: 'Retiro presencial en tienda',
+    etiquetaCorta: 'Retiro en tienda',
+    etiquetaDireccion: 'Dirección del local',
+    icono: 'bi-shop',
+  },
+}
 
 const dinero = (valor) => Number(valor || 0).toLocaleString('es-CL', {
   style: 'currency',
@@ -202,6 +228,7 @@ const estado = {
   busquedaCatalogo: '',
   usuarioActual: null,
   pedido: null,
+  comprobantePdf: null,
   productosCargados: false,
 }
 
@@ -1359,6 +1386,27 @@ function totalesCarrito() {
   }
 }
 
+function metodoEntregaSeleccionado() {
+  const marcado = document.querySelector('input[name="metodoEntrega"]:checked')
+  return marcado && METODOS_ENTREGA[marcado.value] ? marcado.value : null
+}
+
+function costoEnvioSegunMetodo(metodo) {
+  return metodo === 'despacho' ? COSTO_ENVIO_DOMICILIO : 0
+}
+
+// Totales del checkout: el subtotal (neto) y el IVA son los del carrito y el
+// costo de envío solo se suma cuando el cliente elige envío a domicilio.
+function totalesCheckout(metodo = metodoEntregaSeleccionado() || 'despacho') {
+  const base = totalesCarrito()
+  const costoEnvio = costoEnvioSegunMetodo(metodo)
+  return {
+    ...base,
+    costoEnvio,
+    total: base.total + costoEnvio,
+  }
+}
+
 function sincronizarCarritoConProductos() {
   if (!estado.productos.length) {
     renderCarrito()
@@ -1601,6 +1649,8 @@ function iniciarEventosCarrito() {
 
 
 const ERRORES_CHECKOUT = {
+  checkoutAddress: 'errorAddress',
+  checkoutComuna: 'errorComuna',
   checkoutName: 'errorName',
   checkoutEmail: 'errorEmail',
   checkoutCard: 'errorCard',
@@ -1614,7 +1664,7 @@ let contenidoBotonPago = ''
 
 function renderResumenCheckout() {
   const contenedor = $('checkoutSummaryItems')
-  const { total, iva, neto } = totalesCarrito()
+  const { total, iva, neto, costoEnvio } = totalesCheckout()
 
   if (contenedor) {
     contenedor.innerHTML = estado.carrito.map((item) => `
@@ -1630,10 +1680,28 @@ function renderResumenCheckout() {
 
   const subtotal = $('checkoutSubtotal')
   const ivaEl = $('checkoutIva')
+  const envioEl = $('checkoutShipping')
   const totalEl = $('checkoutTotal')
   if (subtotal) subtotal.textContent = dinero(neto)
   if (ivaEl) ivaEl.textContent = dinero(iva)
+  if (envioEl) envioEl.textContent = dinero(costoEnvio)
   if (totalEl) totalEl.textContent = dinero(total)
+}
+
+function actualizarMetodoEntrega() {
+  const metodo = metodoEntregaSeleccionado() || 'despacho'
+  const esDespacho = metodo === 'despacho'
+
+  document.querySelectorAll('input[name="metodoEntrega"]').forEach((radio) => {
+    radio.closest('.delivery-option')?.classList.toggle('is-selected', radio.checked)
+  })
+
+  const panelEnvio = $('panelEnvioDomicilio')
+  const panelRetiro = $('panelRetiroTienda')
+  if (panelEnvio) panelEnvio.hidden = !esDespacho
+  if (panelRetiro) panelRetiro.hidden = esDespacho
+
+  renderResumenCheckout()
 }
 
 function actualizarPasosCheckout(completado = false) {
@@ -1718,6 +1786,12 @@ function reiniciarCheckout() {
   limpiarErroresCheckout()
   actualizarPasosCheckout(false)
   actualizarPreviewTarjeta()
+  actualizarMetodoEntrega()
+  estado.comprobantePdf = null
+  const descargar = $('descargarComprobante')
+  if (descargar) descargar.disabled = true
+  const avisoComprobante = $('successReceiptText')
+  if (avisoComprobante) avisoComprobante.textContent = 'Tu comprobante en PDF está listo.'
 }
 
 function prellenarCheckout() {
@@ -1769,11 +1843,29 @@ function validarCheckout() {
   const vencimiento = ($('checkoutExpiry')?.value || '').trim()
   const cvv = ($('checkoutCvv')?.value || '').replace(/\D/g, '')
   const aceptaDemo = Boolean($('checkoutDemoCheck')?.checked)
+  const metodoEntrega = metodoEntregaSeleccionado() || 'despacho'
+  const direccion = ($('checkoutAddress')?.value || '').trim().replace(/\s+/g, ' ')
+  const comuna = ($('checkoutComuna')?.value || '').trim().replace(/\s+/g, ' ')
+  const referencia = ($('checkoutAddressDetail')?.value || '').trim().replace(/\s+/g, ' ')
   let valido = true
 
   const fallar = (campo, mensaje) => {
     marcarErrorCheckout(campo, mensaje)
     valido = false
+  }
+
+  if (metodoEntrega === 'despacho') {
+    if (
+      direccion.length < 5
+      || !/\d/.test(direccion)
+      || !/[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ]/.test(direccion)
+    ) {
+      fallar('checkoutAddress', 'Ingresa la dirección de entrega con calle y número.')
+    }
+
+    if (comuna.length < 3 || !/^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ' .-]{3,60}$/.test(comuna)) {
+      fallar('checkoutComuna', 'Ingresa la comuna de entrega.')
+    }
   }
 
   if (nombre.length < 3 || !/^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ' .-]{3,60}$/.test(nombre)) {
@@ -1826,7 +1918,105 @@ function validarCheckout() {
     vencimiento,
     cvv,
     marca: MarcaTarjeta(tarjeta),
+    metodoEntrega,
+    direccion: metodoEntrega === 'despacho' ? direccion : '',
+    comuna: metodoEntrega === 'despacho' ? comuna : '',
+    referencia: metodoEntrega === 'despacho' ? referencia : '',
   }
+}
+
+function construirPedido(datos, resumen) {
+  const metodo = datos.metodoEntrega
+  const config = METODOS_ENTREGA[metodo] || METODOS_ENTREGA.despacho
+  const direccion = metodo === 'despacho'
+    ? [datos.direccion, datos.comuna, datos.referencia].filter(Boolean).join(', ')
+    : TIENDA.direccion
+  const ahora = new Date()
+  const numero = `AP-DEMO-${ahora.getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`
+
+  return {
+    numero,
+    fecha: ahora.toISOString(),
+    cliente: { nombre: datos.nombre, email: datos.email },
+    metodoEntrega: metodo,
+    entrega: { metodo, direccion },
+    entregaEtiqueta: config.etiqueta,
+    entregaEtiquetaCorta: config.etiquetaCorta,
+    entregaEtiquetaDireccion: config.etiquetaDireccion,
+    entregaIcono: config.icono,
+    direccionEntrega: direccion,
+    items: estado.carrito.map((item) => {
+      const cantidad = Number(item.cantidad) || 0
+      const precioUnitario = Number(item.precio_publico) || 0
+      return {
+        nombre: item.nombre,
+        codigo_oem: item.codigo_oem,
+        codigo_interno: item.codigo_interno,
+        calidad: item.calidad,
+        cantidad,
+        precio_unitario: precioUnitario,
+        subtotal: precioUnitario * cantidad,
+      }
+    }),
+    subtotal: resumen.neto,
+    iva: resumen.iva,
+    costoEnvio: resumen.costoEnvio,
+    total: resumen.total,
+    email: datos.email,
+    marca: datos.marca.nombre,
+    ultimos4: datos.tarjeta.slice(-4),
+    unidades: resumen.unidades,
+  }
+}
+
+function mostrarPedidoCompletado(pedido, comprobante) {
+  const numeroEl = $('successOrderNumber')
+  const tarjetaEl = $('successCard')
+  const totalEl = $('successTotal')
+  const emailEl = $('successEmail')
+  const metodoEl = $('successDeliveryMethod')
+  const entregaTexto = $('successDeliveryText')
+  const entregaIcono = $('successDeliveryIcon')
+  const descargar = $('descargarComprobante')
+  const avisoComprobante = $('successReceiptText')
+
+  if (numeroEl) numeroEl.textContent = pedido.numero
+  if (tarjetaEl) tarjetaEl.textContent = `${pedido.marca} •••• ${pedido.ultimos4}`
+  if (totalEl) totalEl.textContent = dinero(pedido.total)
+  if (emailEl) emailEl.textContent = pedido.email
+  if (metodoEl) metodoEl.textContent = pedido.entregaEtiquetaCorta
+  if (entregaTexto) entregaTexto.textContent = `${pedido.entregaEtiquetaDireccion}: ${pedido.direccionEntrega}`
+  if (entregaIcono) entregaIcono.className = `bi ${pedido.entregaIcono}`
+  if (descargar) {
+    descargar.disabled = !comprobante
+    descargar.title = comprobante ? '' : 'No se pudo generar el comprobante PDF.'
+  }
+  if (avisoComprobante) {
+    avisoComprobante.textContent = comprobante
+      ? 'Tu comprobante en PDF está listo.'
+      : 'No se pudo generar el comprobante PDF en este navegador.'
+  }
+}
+
+function descargarComprobantePdf() {
+  const comprobante = estado.comprobantePdf
+  if (!comprobante?.bytes?.length) {
+    mostrarToast('No hay un comprobante disponible. Finaliza una compra para generarlo.', 'warning')
+    return
+  }
+
+  const blob = new Blob([comprobante.bytes], { type: 'application/pdf' })
+  const url = URL.createObjectURL(blob)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = comprobante.nombre || 'comprobante.pdf'
+  enlace.rel = 'noopener'
+  enlace.style.display = 'none'
+  document.body.appendChild(enlace)
+  enlace.click()
+  enlace.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000)
+  mostrarToast(`Descargando ${comprobante.nombre}`, 'success')
 }
 
 function procesarPago(evento) {
@@ -1839,7 +2029,7 @@ function procesarPago(evento) {
     return
   }
 
-  const resumen = totalesCarrito()
+  const resumen = totalesCheckout(datos.metodoEntrega)
   if (!resumen.unidades) {
     mostrarToast('Tu carrito está vacío.', 'warning')
     return
@@ -1855,24 +2045,21 @@ function procesarPago(evento) {
   temporizadorPago = window.setTimeout(() => {
     temporizadorPago = null
 
-    const numeroPedido = `AP-DEMO-${new Date().getFullYear()}-${String(Math.floor(100000 + Math.random() * 900000))}`
-    estado.pedido = {
-      numero: numeroPedido,
-      total: resumen.total,
-      email: datos.email,
-      ultimos4: datos.tarjeta.slice(-4),
-      marca: datos.marca.nombre,
-      unidades: resumen.unidades,
-    }
+    const pedido = construirPedido(datos, resumen)
+    estado.pedido = pedido
 
-    const numeroEl = $('successOrderNumber')
-    const tarjetaEl = $('successCard')
-    const totalEl = $('successTotal')
-    const emailEl = $('successEmail')
-    if (numeroEl) numeroEl.textContent = numeroPedido
-    if (tarjetaEl) tarjetaEl.textContent = `${datos.marca.nombre} •••• ${datos.tarjeta.slice(-4)}`
-    if (totalEl) totalEl.textContent = dinero(resumen.total)
-    if (emailEl) emailEl.textContent = datos.email
+    let comprobante = null
+    try {
+      comprobante = {
+        bytes: generarComprobantePdf(pedido),
+        nombre: nombreArchivoComprobante(pedido.numero),
+      }
+    } catch (error) {
+      console.error('No se pudo generar el comprobante PDF:', error)
+    }
+    estado.comprobantePdf = comprobante
+
+    mostrarPedidoCompletado(pedido, comprobante)
 
     const panel = $('checkoutPanel')
     const exito = $('checkoutSuccess')
@@ -1892,12 +2079,41 @@ function procesarPago(evento) {
     actualizarPreviewTarjeta()
     restaurarBotonPago()
 
-    mostrarToast('Pago de prueba aprobado. Se generó un pedido de demostración.', 'success')
+    mostrarToast(
+      comprobante
+        ? 'Pago de prueba aprobado. Tu comprobante PDF está listo para descargar.'
+        : 'Pago de prueba aprobado. No se pudo generar el comprobante PDF.',
+      comprobante ? 'success' : 'warning',
+    )
   }, 1500)
 }
 
 function iniciarEventosCheckout() {
+  const direccionLocal = $('pickupStoreAddress')
+  if (direccionLocal) direccionLocal.textContent = TIENDA.direccion
+  const costoEnvioTexto = $('envioCostoTexto')
+  if (costoEnvioTexto) costoEnvioTexto.textContent = `Envío: ${dinero(COSTO_ENVIO_DOMICILIO)}.`
+  actualizarMetodoEntrega()
+
   $('checkoutForm')?.addEventListener('submit', procesarPago)
+
+  document.querySelectorAll('input[name="metodoEntrega"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      actualizarMetodoEntrega()
+      limpiarErrorCheckout('checkoutAddress')
+      limpiarErrorCheckout('checkoutComuna')
+    })
+  })
+
+  $('checkoutAddress')?.addEventListener('input', () => {
+    limpiarErrorCheckout('checkoutAddress')
+  })
+
+  $('checkoutComuna')?.addEventListener('input', () => {
+    limpiarErrorCheckout('checkoutComuna')
+  })
+
+  $('descargarComprobante')?.addEventListener('click', descargarComprobantePdf)
 
   $('checkoutCard')?.addEventListener('input', (evento) => {
     evento.target.value = formatearNumeroTarjeta(evento.target.value)

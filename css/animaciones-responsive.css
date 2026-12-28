@@ -76,7 +76,7 @@
   }
   .checkout-shell { grid-template-columns: 1fr; }
   .checkout-form-col { border-right: 0; border-bottom: 1px solid var(--border); }
-  .success-details { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .success-details { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 440px; }
 }
 
 @media (max-width: 767.98px) {
@@ -148,6 +148,8 @@
   .cart-summary { padding: 15px 18px 18px; }
   .checkout-modal .modal-header { padding: 15px 18px; }
   .checkout-steps { font-size: .62rem; }
+  .delivery-options { grid-template-columns: 1fr; }
+  .delivery-panel { padding: 12px; }
   .demo-card-preview { padding: 15px; }
   .demo-card-number { font-size: .9rem; }
   .success-actions { flex-direction: column; }

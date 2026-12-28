@@ -548,7 +548,7 @@
             <div class="checkout-steps" aria-hidden="true">
               <span class="checkout-step"><i class="bi bi-check-circle-fill"></i> Carrito</span>
               <i class="bi bi-chevron-right"></i>
-              <span class="checkout-step is-active">Pago</span>
+              <span class="checkout-step is-active">Entrega y pago</span>
               <i class="bi bi-chevron-right"></i>
               <span class="checkout-step">Confirmación</span>
             </div>
@@ -561,6 +561,66 @@
           <div id="checkoutPanel">
             <form id="checkoutForm" class="checkout-shell" novalidate>
               <div class="checkout-form-col">
+                <fieldset class="delivery-block" id="deliveryBlock">
+                  <legend class="delivery-legend"><i class="bi bi-geo-alt" aria-hidden="true"></i> Método de entrega</legend>
+
+                  <div class="delivery-options">
+                    <label class="delivery-option is-selected" for="entregaDespacho">
+                      <input type="radio" name="metodoEntrega" id="entregaDespacho" value="despacho" checked>
+                      <span class="delivery-option-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+                      <span class="delivery-option-copy">
+                        <strong>Envío a domicilio</strong>
+                        <small>Recibe tu pedido en tu dirección. <span id="envioCostoTexto"></span></small>
+                      </span>
+                      <span class="delivery-option-mark" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+                    </label>
+
+                    <label class="delivery-option" for="entregaRetiro">
+                      <input type="radio" name="metodoEntrega" id="entregaRetiro" value="retiro">
+                      <span class="delivery-option-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
+                      <span class="delivery-option-copy">
+                        <strong>Retiro en tienda</strong>
+                        <small>Retira tu pedido sin costo en nuestro local.</small>
+                      </span>
+                      <span class="delivery-option-mark" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+                    </label>
+                  </div>
+
+                  <div class="delivery-panel" id="panelEnvioDomicilio">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label" for="checkoutAddress">Dirección de entrega</label>
+                        <div class="payment-field">
+                          <input type="text" class="form-control" id="checkoutAddress" placeholder="Calle y número, ej. Av. Principal 1234" autocomplete="street-address" maxlength="120">
+                          <span class="payment-error" id="errorAddress">Ingresa la dirección de entrega (calle y número).</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-7">
+                        <label class="form-label" for="checkoutComuna">Comuna</label>
+                        <div class="payment-field">
+                          <input type="text" class="form-control" id="checkoutComuna" placeholder="Ej. Ñuñoa" autocomplete="address-level2" maxlength="60">
+                          <span class="payment-error" id="errorComuna">Ingresa la comuna de entrega.</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-5">
+                        <label class="form-label" for="checkoutAddressDetail">Depto. o referencia <span class="optional-tag">Opcional</span></label>
+                        <input type="text" class="form-control" id="checkoutAddressDetail" placeholder="Ej. Depto 4B" autocomplete="address-line2" maxlength="80">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="delivery-panel" id="panelRetiroTienda" hidden>
+                    <div class="pickup-card">
+                      <span class="pickup-card-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
+                      <div class="pickup-card-copy">
+                        <small>Dirección del local</small>
+                        <strong id="pickupStoreAddress">Av. Principal 1234, Santiago Centro, Santiago</strong>
+                        <span>Retiro presencial sin costo de envío.</span>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
                 <div class="checkout-demo-note">
                   <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
                   <div>
@@ -641,6 +701,7 @@
                 <div class="checkout-totals">
                   <div class="cart-total-row"><span>Subtotal</span><span id="checkoutSubtotal">$0</span></div>
                   <div class="cart-total-row"><span>IVA incluido (19%)</span><span id="checkoutIva">$0</span></div>
+                  <div class="cart-total-row"><span>Costo de envío</span><span id="checkoutShipping">$0</span></div>
                   <div class="cart-total-row is-grand"><span>Total</span><strong id="checkoutTotal">$0</strong></div>
                 </div>
                 <button type="submit" class="btn btn-primary-custom w-100 checkout-submit" id="checkoutSubmit">
@@ -667,9 +728,21 @@
               <div><span>Pagado con</span><strong id="successCard">•••• 4242</strong></div>
               <div><span>Total simulado</span><strong id="successTotal">$0</strong></div>
               <div><span>Confirmación a</span><strong id="successEmail">—</strong></div>
+              <div><span>Entrega</span><strong id="successDeliveryMethod">—</strong></div>
+            </div>
+            <div class="success-delivery">
+              <i class="bi bi-geo-alt" id="successDeliveryIcon" aria-hidden="true"></i>
+              <span id="successDeliveryText">—</span>
+            </div>
+            <div class="success-receipt">
+              <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+              <span id="successReceiptText">Tu comprobante en PDF está listo.</span>
             </div>
             <div class="success-actions">
-              <button type="button" class="btn btn-primary-custom" id="volverTienda">
+              <button type="button" class="btn btn-primary-custom" id="descargarComprobante">
+                <i class="bi bi-download" aria-hidden="true"></i> Descargar comprobante PDF
+              </button>
+              <button type="button" class="btn btn-outline-custom" id="volverTienda">
                 Volver a la tienda <i class="bi bi-arrow-right" aria-hidden="true"></i>
               </button>
               <button type="button" class="btn btn-outline-custom" id="cerrarCheckout">
