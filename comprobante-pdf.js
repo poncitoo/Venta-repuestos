@@ -1,9 +1,4 @@
-/* =========================================================
-   AutoParts · Comprobante de compra en PDF
-   Generador local sin dependencias externas. Construye un
-   PDF 1.4 (A4) con fuentes estándar Helvetica / Helvetica-Bold
-   y codificación WinAnsi para mantener los acentos del español.
-   ========================================================= */
+
 
 const ANCHO_PAGINA = 595.28
 const ALTO_PAGINA = 841.89
@@ -24,7 +19,6 @@ const COLOR = {
   fondoTabla: [238, 244, 250],
 }
 
-/* ---------- Codificación WinAnsi y métricas Helvetica ---------- */
 
 const CARACTERES_WINANSI = {
   '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87,
