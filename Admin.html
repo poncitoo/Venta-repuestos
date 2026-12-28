@@ -31,7 +31,7 @@
     </div>
   </header>
 
-  <main class="container-fluid px-lg-4 py-4 pb-5">
+  <main class="container-fluid px-lg-4 py-4 pb-5" hidden>
     <nav class="admin-tabs" role="tablist" aria-label="Secciones del panel">
       <button type="button" class="admin-tab is-active" id="tabInventario" role="tab" aria-selected="true" aria-controls="vistaInventario" data-vista="inventario">
         <i class="bi bi-box-seam" aria-hidden="true"></i> Inventario
@@ -284,6 +284,12 @@
       </section>
     </div>
   </main>
+
+  <section id="accesoDenegado" class="container py-5 text-center" hidden>
+    <h1 class="page-title mb-2">No eres administrador</h1>
+    <p class="page-sub mb-4">Tu cuenta no tiene permiso para ver este panel.</p>
+    <a href="index.html" class="btn-secondary-clean">Volver al catálogo</a>
+  </section>
 
   <div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="tituloModalEditar" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
